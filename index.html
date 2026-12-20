@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iron Heaven Gym | 4D Experience · Islamabad</title>
+  <meta name="description" content="Iron Heaven Gym on GT Road, Jhangi Sayedan, Islamabad. Strength training, muscle building and general fitness. Rated 5.0 by the local community. Explore the gym in 4D." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #000000;
+      --bg-soft: #0a0a0a;
+      --card: rgba(255, 107, 0, 0.06);
+      --text: #ffffff;
+      --muted: #a0a0a0;
+      --muted-2: #666666;
+      --brand: #ff6b00;
+      --brand-light: #ff8c00;
+      --brand-dark: #cc5500;
+      --accent: #ff4500;
+      --glow: rgba(255, 107, 0, 0.35);
+      --border: rgba(255, 107, 0, 0.15);
+      --shadow: 0 30px 100px rgba(0, 0, 0, 0.8);
+      --shadow-orange: 0 20px 60px rgba(255, 107, 0, 0.25);
+      --radius: 20px;
+      --max: 1200px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    #three-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* keeps text readable over the time-of-day sky */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 34%, rgba(0, 0, 0, 0.62) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent 20%, transparent 76%, rgba(0, 0, 0, 0.55));
+    }
+
+    .content-layer { position: relative; z-index: 10; }
+
+    a { color: inherit; text-decoration: none; }
+    img, svg { max-width: 100%; display: block; }
+
+    .container { width: min(calc(100% - 48px), var(--max)); margin: 0 auto; }
+
+    /* Top Strip */
+    .top-strip {
+      position: relative;
+      z-index: 30;
+      padding: 10px 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 107, 0, 0.15);
+      color: #ffd4a8;
+      font-size: 14px;
+    }
+
+    .top-strip .container {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      align-items: center;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--brand);
+      box-shadow: 0 0 12px var(--brand), 0 0 24px rgba(255, 107, 0, 0.4);
+      animation: pulse 1.8s infinite;
+    }
+
+    .strip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 107, 0, 0.32);
+      background: rgba(255, 107, 0, 0.12);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .strip-chip em { font-style: normal; color: #ffd4a8; font-weight: 800; letter-spacing: 0.08em; font-size: 11px; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 12px var(--brand), 0 0 24px rgba(255, 107, 0, 0.4); }
+      50% { transform: scale(1.3); opacity: 0.7; box-shadow: 0 0 20px var(--brand), 0 0 40px rgba(255, 107, 0, 0.6); }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(30px);
+      border-bottom: 1px solid rgba(255, 107, 0, 0.1);
+    }
+
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      font-size: 22px;
+      white-space: nowrap;
+      perspective: 600px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand-light), var(--brand-dark));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 30px rgba(255, 107, 0, 0.5), 0 0 60px rgba(255, 107, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .brand:hover .brand-mark { transform: rotateY(360deg) scale(1.06); }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 60px;
+      height: 12px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: rotate(-35deg);
+      top: 10px;
+      right: -20px;
+      animation: shine 3s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0%, 100% { transform: rotate(-35deg) translateX(-100%); }
+      50% { transform: rotate(-35deg) translateX(100%); }
+    }
+
+    .brand-mark svg { width: 24px; height: 24px; position: relative; z-index: 1; }
+
+    .brand-4d {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #ffd4a8;
+      border: 1px solid rgba(255, 107, 0, 0.45);
+      background: rgba(255, 107, 0, 0.14);
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.25);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+
+    .nav-links a {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 107, 0, 0.15);
+      text-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* 3D Push Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 14px;
+      font-family: inherit;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background 0.3s ease, border-color 0.3s ease;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.25), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn:hover::before { opacity: 1; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      color: #fff;
+      box-shadow: 0 5px 0 #a54100, 0 14px 30px rgba(255, 107, 0, 0.35), 0 0 40px rgba(255, 107, 0, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #a54100, 0 20px 42px rgba(255, 107, 0, 0.45), 0 0 60px rgba(255, 107, 0, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #a54100, 0 6px 16px rgba(255, 107, 0, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 107, 0, 0.08);
+      border-color: rgba(255, 107, 0, 0.25);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 0 rgba(255, 107, 0, 0.2), 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 107, 0, 0.18);
+      border-color: rgba(255, 107, 0, 0.45);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 rgba(255, 107, 0, 0.28), 0 18px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(255, 107, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .menu-btn {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 107, 0, 0.25);
+      background: rgba(255, 107, 0, 0.1);
+      color: white;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 19px;
+      height: 2px;
+      background: currentColor;
+      margin: 5px auto;
+      border-radius: 999px;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    /* ---------- 4D Stage Windows (transparent windows onto the WebGL world) ---------- */
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 107, 0, 0.22);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 107, 0, 0.05);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* hides WebGL pixels that fall outside the rounded corners */
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 0 12px #000;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stage-content { position: relative; z-index: 3; }
+
+    .stage-tag {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffd4a8;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .stage-tag i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 10px var(--brand);
+      display: block;
+    }
+
+    .stage-tag--mini { top: 10px; left: 10px; padding: 4px 9px; font-size: 9px; }
+
+    .stage-hint {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-hint b { color: #ffd4a8; }
+
+    @media (hover: none) { .stage-hint { display: none; } }
+
+    .no-webgl .stage {
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255, 107, 0, 0.25), transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(255, 69, 0, 0.18), transparent 55%),
+        #050505;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 100px 0 80px;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      background: rgba(255, 107, 0, 0.1);
+      backdrop-filter: blur(10px);
+      color: #ffd4a8;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 28px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .star { color: var(--brand); text-shadow: 0 0 10px var(--brand); }
+
+    h1 {
+      font-size: clamp(48px, 7vw, 82px);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      font-weight: 900;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.08), 0 6px 0 rgba(0, 0, 0, 0.9), 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #ffcc80 25%, var(--brand) 55%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+      filter: drop-shadow(0 5px 0 rgba(140, 48, 0, 0.75)) drop-shadow(0 18px 30px rgba(255, 107, 0, 0.35));
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: #c4c4c4;
+      max-width: 540px;
+      margin-bottom: 36px;
+      line-height: 1.7;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 40px; }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 520px;
+    }
+
+    /* ---------- 3D Tilt (mouse driven perspective) ---------- */
+    .tilt {
+      --rx: 0deg;
+      --ry: 0deg;
+      --lift: 0px;
+      --shift: 0px;
+      --glare: 0;
+      transform: perspective(1000px) translate3d(var(--shift), var(--lift), 0) rotateX(var(--rx)) rotateY(var(--ry));
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+    }
+
+    .tilt.is-tilting { transition: transform 0.12s ease-out, box-shadow 0.4s ease, border-color 0.4s ease, background 0.4s ease; }
+    .tilt:hover { --lift: -8px; }
+    .tilt::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 150, 40, 0.22), transparent 58%);
+      opacity: var(--glare);
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .tilt > .pop { transform: translateZ(26px); }
+    .tilt > .pop-lg { transform: translateZ(44px); }
+
+    .stat {
+      padding: 24px;
+      border: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.62);
+      border-radius: 20px;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+      position: relative;
+    }
+
+    .stat::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.18), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .stat:hover {
+      border-color: rgba(255, 107, 0, 0.4);
+      box-shadow: 0 20px 50px rgba(255, 107, 0, 0.2), 0 0 40px rgba(255, 107, 0, 0.1);
+    }
+
+    .stat:hover::before { opacity: 1; }
+
+    .stat strong {
+      display: block;
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 8px;
+      color: var(--brand);
+      text-shadow: 0 0 30px rgba(255, 107, 0, 0.5);
+      position: relative;
+    }
+
+    .stat span { color: var(--muted-2); font-size: 13px; font-weight: 600; display: block; position: relative; }
+
+    /* Hero 4D Stage */
+    .hero-stage { height: 600px; }
+
+    .scene-overlay {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .glass-panel {
+      padding: 20px 24px;
+      border-radius: 20px;
+      background: rgba(10, 10, 10, 0.62);
+      border: 1px solid rgba(255, 107, 0, 0.22);
+      backdrop-filter: blur(18px);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .panel-label {
+      color: var(--muted-2);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 8px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 36px;
+    }
+
+    .stars {
+      color: var(--brand);
+      letter-spacing: 3px;
+      font-size: 20px;
+      text-shadow: 0 0 15px var(--brand);
+    }
+
+    /* 3D Ticker Band */
+    .ticker {
+      position: relative;
+      padding: 34px 0 56px;
+      perspective: 700px;
+      overflow: hidden;
+    }
+
+    .ticker::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #000 0%, transparent 16%, transparent 84%, #000 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ticker-row {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      font-size: clamp(44px, 8vw, 104px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 107, 0, 0.42);
+      transform: rotateX(34deg) rotateZ(-3deg);
+      animation: tickerMove 30s linear infinite;
+      will-change: transform;
+    }
+
+    .ticker-row span { padding-right: 46px; }
+
+    .ticker-row--reverse {
+      animation-direction: reverse;
+      color: rgba(255, 107, 0, 0.09);
+      -webkit-text-stroke: 0;
+      margin-top: 4px;
+    }
+
+    @keyframes tickerMove {
+      from { transform: rotateX(34deg) rotateZ(-3deg) translateX(0); }
+      to { transform: rotateX(34deg) rotateZ(-3deg) translateX(-50%); }
+    }
+
+    /* Sections */
+    .section { padding: 100px 0; position: relative; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 48px;
+    }
+
+    .section-kicker {
+      color: var(--brand);
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      font-weight: 900;
+      margin-bottom: 12px;
+      text-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+    }
+
+    h2 {
+      font-size: clamp(34px, 4.5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.07), 0 14px 40px rgba(0, 0, 0, 0.9);
+    }
+
+    .section-copy {
+      color: #bdbdbd;
+      max-width: 480px;
+      font-size: 16px;
+      line-height: 1.7;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: none;
+      border-radius: 24px;
+      padding: 22px;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.4s ease, box-shadow 0.5s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 107, 0, 0.6), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+      z-index: 4;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(255, 107, 0, 0.4);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 107, 0, 0.1);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-body {
+      margin: 0 -22px -22px;
+      padding: 6px 32px 30px;
+      background: linear-gradient(180deg, rgba(255, 107, 0, 0.05), rgba(10, 10, 10, 0.4));
+      border-radius: 0 0 23px 23px;
+    }
+
+    .stage--mini { height: 200px; border-radius: 18px; margin-bottom: 24px; }
+
+    .card h3 { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .card p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+    /* Training Layout */
+    .training-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .training-stage { min-height: 540px; display: flex; align-items: flex-end; }
+
+    .image-content {
+      width: 100%;
+      padding: 36px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+    }
+
+    .image-content h3 { font-size: 36px; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 14px; font-weight: 900; }
+    .image-content p { color: var(--muted); font-size: 16px; }
+
+    .programs { display: grid; gap: 16px; }
+
+    .program {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.6);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .program:hover, .program.is-active {
+      background: rgba(255, 107, 0, 0.09);
+      border-color: rgba(255, 107, 0, 0.4);
+      box-shadow: 0 10px 40px rgba(255, 107, 0, 0.16);
+    }
+
+    .program.tilt:hover { --lift: 0px; --shift: 10px; }
+
+    .program-num {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.25), rgba(255, 69, 0, 0.15));
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      color: var(--brand-light);
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 0 25px rgba(255, 107, 0, 0.2);
+      transition: all 0.35s ease;
+    }
+
+    .program.is-active .program-num {
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      color: #fff;
+      box-shadow: 0 6px 0 #a54100, 0 0 34px rgba(255, 107, 0, 0.5);
+    }
+
+    .program h3 { font-size: 19px; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .program p { color: var(--muted); font-size: 14px; }
+
+    .program-tag {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffd4a8;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 107, 0, 0.15);
+      border: 1px solid rgba(255, 107, 0, 0.25);
+    }
+
+    /* Reviews */
+    .review-contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .big-rating {
+      padding: 22px;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: none;
+    }
+
+    .big-rating-body {
+      margin: 0 -22px -22px;
+      padding: 6px 40px 40px;
+      background: rgba(10, 10, 10, 0.4);
+      border-radius: 0 0 27px 27px;
+    }
+
+    .stage--stars { height: 210px; border-radius: 20px; margin-bottom: 26px; }
+
+    .score {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin: 14px 0 12px;
+    }
+
+    .score strong {
+      font-size: 96px;
+      line-height: 0.9;
+      letter-spacing: -0.06em;
+      color: var(--brand-light);
+      text-shadow:
+        0 2px 0 #d25500,
+        0 4px 0 #b04700,
+        0 6px 0 #8f3a00,
+        0 8px 0 #6d2c00,
+        0 10px 0 #4a1e00,
+        0 26px 50px rgba(255, 107, 0, 0.45);
+    }
+
+    .score span { color: var(--muted); font-weight: 800; font-size: 24px; }
+
+    .review-bars { display: grid; gap: 16px; margin-top: 32px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--accent));
+      border-radius: 999px;
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+      animation: barGlow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes barGlow {
+      from { box-shadow: 0 0 15px rgba(255, 107, 0, 0.4); }
+      to { box-shadow: 0 0 25px rgba(255, 107, 0, 0.7); }
+    }
+
+    /* Contact Card */
+    .contact-card {
+      padding: 40px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 107, 0, 0.15);
+      background: none;
+    }
+
+    .contact-body {
+      margin: 0 -40px -40px;
+      padding: 0 40px 40px;
+      background: linear-gradient(160deg, rgba(255, 107, 0, 0.08), rgba(0, 0, 0, 0.88));
+      backdrop-filter: blur(20px);
+      border-radius: 0 0 27px 27px;
+    }
+
+    .stage--call { height: 180px; border-radius: 20px; margin-bottom: 28px; }
+
+    .contact-list { display: grid; gap: 16px; margin: 28px 0; }
+
+    .contact-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 107, 0, 0.1);
+      position: relative;
+    }
+
+    .contact-item:hover {
+      background: rgba(255, 107, 0, 0.08);
+      border-color: rgba(255, 107, 0, 0.25);
+    }
+
+    .contact-item svg { flex: 0 0 auto; color: var(--brand-light); margin-top: 2px; position: relative; }
+    .contact-item strong { display: block; margin-bottom: 4px; font-size: 16px; position: relative; }
+    .contact-item span { color: var(--muted); font-size: 14px; position: relative; }
+
+    .contact-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Hours & Map */
+    .hours { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .hours-card {
+      border: 1px solid var(--border);
+      background: none;
+      border-radius: 24px;
+      padding: 36px;
+      position: relative;
+    }
+
+    .hours-card:hover { border-color: rgba(255, 107, 0, 0.35); box-shadow: 0 20px 60px rgba(255, 107, 0, 0.15); }
+
+    .hours-body {
+      margin: 0 -36px -36px;
+      padding: 0 36px 36px;
+      background: rgba(10, 10, 10, 0.62);
+      backdrop-filter: blur(20px);
+      border-radius: 0 0 23px 23px;
+    }
+
+    .stage--clock { height: 220px; border-radius: 20px; margin-bottom: 28px; }
+
+    .status-large { display: flex; gap: 14px; align-items: center; margin-bottom: 20px; }
+    .status-large .status-dot { width: 14px; height: 14px; }
+    .status-large strong { font-size: 28px; letter-spacing: -0.03em; }
+
+    .hours-card h3 { font-size: 32px; letter-spacing: -0.03em; margin-bottom: 14px; color: var(--brand); }
+    .hours-card p { color: var(--muted); line-height: 1.7; }
+
+    .map-card {
+      min-height: 380px;
+      display: block;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .map-card:hover {
+      border-color: rgba(255, 107, 0, 0.45);
+      box-shadow: 0 20px 60px rgba(255, 107, 0, 0.2);
+    }
+
+    .map-content {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 68%);
+    }
+
+    .map-content h3 { font-size: 26px; margin-bottom: 8px; letter-spacing: -0.03em; font-weight: 900; }
+    .map-content p { color: var(--muted); max-width: 350px; }
+
+    /* ---------- 4D Day Section ---------- */
+    .day-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .day-panel {
+      border: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.62);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .day-readout { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+
+    .day-time {
+      font-size: clamp(56px, 8vw, 96px);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--brand-light);
+      font-variant-numeric: tabular-nums;
+      text-shadow:
+        0 2px 0 #d25500,
+        0 4px 0 #b04700,
+        0 6px 0 #8f3a00,
+        0 8px 0 #6d2c00,
+        0 22px 44px rgba(255, 107, 0, 0.4);
+    }
+
+    .day-phase {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd4a8;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .day-load {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .day-load strong { color: #fff; font-variant-numeric: tabular-nums; }
+
+    .day-meter { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+
+    .day-meter i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand), var(--accent));
+      border-radius: 999px;
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+      transition: width 0.25s linear;
+    }
+
+    .day-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 107, 0, 0.25);
+      background: rgba(255, 107, 0, 0.08);
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .chip:hover { background: rgba(255, 107, 0, 0.2); transform: translateY(-2px); }
+
+    .chip.is-active {
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      border-color: transparent;
+      box-shadow: 0 4px 0 #a54100, 0 0 24px rgba(255, 107, 0, 0.4);
+    }
+
+    .day-note { color: var(--muted-2); font-size: 13px; line-height: 1.6; }
+
+    .day-stage { min-height: 470px; }
+
+    /* CTA */
+    .cta { padding: 100px 0; }
+
+    .cta-box {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: stretch;
+      gap: 24px;
+    }
+
+    .cta-copy {
+      border-radius: 32px;
+      border: 1px solid rgba(255, 107, 0, 0.2);
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(255, 107, 0, 0.2), transparent 45%),
+        radial-gradient(ellipse at 90% 90%, rgba(255, 69, 0, 0.15), transparent 45%),
+        linear-gradient(160deg, rgba(255, 107, 0, 0.08), rgba(0, 0, 0, 0.9));
+      box-shadow: var(--shadow), 0 0 100px rgba(255, 107, 0, 0.08);
+      padding: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-copy h2 { margin-bottom: 14px; }
+    .cta-copy p { color: var(--muted); max-width: 520px; margin-bottom: 30px; }
+    .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
+
+    .cta-stage { min-height: 380px; border-radius: 32px; }
+
+    /* 4D Portal */
+    .portal { padding: 20px 0 60px; }
+
+    .portal-stage { height: 260px; border-radius: 32px; }
+
+    .portal-text {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      text-align: center;
+      font-size: clamp(30px, 8.5vw, 120px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 107, 0, 0.55);
+      text-shadow: 0 0 60px rgba(255, 107, 0, 0.25);
+    }
+
+    .portal-text small {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      -webkit-text-stroke: 0;
+      color: #ffd4a8;
+      font-weight: 800;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 120px;
+      border-top: 1px solid rgba(255, 107, 0, 0.1);
+      color: var(--muted);
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+    }
+
+    .footer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .footer-links a { color: var(--muted); transition: all 0.3s ease; }
+    .footer-links a:hover { color: var(--brand); text-shadow: 0 0 15px rgba(255, 107, 0, 0.5); }
+
+    .to-top {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      background: rgba(255, 107, 0, 0.1);
+      color: var(--brand-light);
+      box-shadow: 0 4px 0 rgba(255, 107, 0, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .to-top:hover { transform: translateY(-4px); box-shadow: 0 8px 0 rgba(255, 107, 0, 0.3), 0 0 24px rgba(255, 107, 0, 0.4); }
+
+    /* ---------- 4D Time Dock ---------- */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(8, 8, 8, 0.84);
+      border: 1px solid rgba(255, 107, 0, 0.32);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(255, 107, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      max-width: calc(100vw - 20px);
+    }
+
+    .dock-badge {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.5);
+      flex: 0 0 auto;
+    }
+
+    .dock-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      background: rgba(255, 107, 0, 0.12);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: all 0.25s ease;
+      font: inherit;
+    }
+
+    .dock-btn:hover { background: rgba(255, 107, 0, 0.28); transform: translateY(-2px); }
+    .dock-btn svg { width: 15px; height: 15px; }
+    .dock-btn .ico-play { display: none; }
+    .dock-btn.is-paused .ico-play { display: block; }
+    .dock-btn.is-paused .ico-pause { display: none; }
+
+    .dock-btn--text {
+      width: auto;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .dock-btn--text.is-active {
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.5);
+    }
+
+    .dock-read { display: flex; flex-direction: column; line-height: 1.05; min-width: 64px; flex: 0 0 auto; }
+    .dock-read strong { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .dock-read span { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #ffd4a8; }
+
+    .dock input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      width: clamp(110px, 28vw, 360px);
+      min-width: 90px;
+      height: 26px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .dock input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0a0f24 0%, #1a1430 19%, #ff7a1a 25%, #ffd9a0 50%, #ff7a1a 77%, #1a1430 83%, #0a0f24 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .dock input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      margin-top: -6px;
+      background: #fff;
+      border: 3px solid var(--brand);
+      box-shadow: 0 0 16px var(--brand);
+    }
+
+    .dock input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0a0f24 0%, #1a1430 19%, #ff7a1a 25%, #ffd9a0 50%, #ff7a1a 77%, #1a1430 83%, #0a0f24 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .dock input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--brand);
+      box-shadow: 0 0 16px var(--brand);
+    }
+
+    .dock input[type="range"]:focus-visible { outline: 2px solid var(--brand-light); outline-offset: 4px; border-radius: 999px; }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(255, 107, 0, 0.2);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .hud b { color: #ffd4a8; font-weight: 800; }
+
+    /* Scroll Progress Rail */
+    .rail {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .rail-track {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: rgba(255, 107, 0, 0.18);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .rail-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--brand-light), var(--accent));
+      transform-origin: top;
+      transform: scaleY(0);
+    }
+
+    .rail-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #000;
+      border: 2px solid rgba(255, 107, 0, 0.45);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .rail-dot::before {
+      content: attr(data-label);
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%) translateX(8px);
+      opacity: 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: #ffd4a8;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .rail-dot:hover::before { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+    .rail-dot.is-active {
+      background: var(--brand);
+      border-color: var(--brand-light);
+      box-shadow: 0 0 16px var(--brand);
+      transform: scale(1.3);
+    }
+
+    /* Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 40px, 0);
+      transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .reveal.visible { opacity: 1; transform: none; }
+
+    .reveal-3d {
+      opacity: 0;
+      transform: perspective(1200px) translate3d(0, 70px, -120px) rotateX(28deg);
+      transform-origin: 50% 100%;
+      transition: opacity 0.8s ease, transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .reveal-3d.visible { opacity: 1; transform: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(30px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(10, 10, 10, 0.95);
+      color: white;
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      border-radius: 999px;
+      padding: 14px 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 107, 0, 0.2);
+      z-index: 100;
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      font-weight: 700;
+      font-size: 14px;
+      backdrop-filter: blur(20px);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-row { animation: none; }
+      .eyebrow, .status-dot, .bar-fill { animation: none; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) { .rail { display: none; } .hud { display: none; } }
+
+    @media (max-width: 1024px) {
+      .nav-links, .nav-actions { display: none; }
+      .menu-btn { display: block; }
+
+      header.open .nav-links {
+        display: flex;
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 86px;
+        flex-direction: column;
+        align-items: stretch;
+        background: rgba(10, 10, 10, 0.98);
+        border: 1px solid rgba(255, 107, 0, 0.2);
+        border-radius: 20px;
+        padding: 14px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      header.open .nav-links a { padding: 14px 18px; }
+
+      header.open .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+      header.open .menu-btn span:nth-child(2) { opacity: 0; }
+      header.open .menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+      .hero-grid, .training-layout, .review-contact-grid, .hours, .cta-box, .day-layout { grid-template-columns: 1fr; }
+      .hero { min-height: auto; padding: 70px 0 60px; }
+      .hero-stage { height: 460px; }
+      .training-stage { min-height: 420px; }
+      .cta-stage { min-height: 300px; }
+      .day-stage { min-height: 380px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .cta-copy { padding: 40px; }
+    }
+
+    @media (max-width: 680px) {
+      .container { width: min(calc(100% - 28px), var(--max)); }
+      .top-strip { font-size: 12px; padding: 8px 0; }
+      .brand { font-size: 18px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 11px; }
+      .hero { padding: 50px 0 40px; }
+      h1 { font-size: clamp(38px, 12vw, 58px); }
+      .hero p { font-size: 16px; }
+      .quick-stats { gap: 10px; }
+      .stat { padding: 16px 12px; }
+      .stat strong { font-size: 24px; }
+      .stat span { font-size: 11px; }
+      .cards { grid-template-columns: 1fr; }
+      .hero-actions .btn, .contact-actions .btn, .cta-actions .btn { width: 100%; justify-content: center; }
+      .hero-stage { height: 400px; border-radius: 24px; }
+      .scene-overlay { left: 14px; right: 14px; bottom: 14px; gap: 10px; }
+      .glass-panel { padding: 14px 16px; }
+      .rating-row { font-size: 26px; }
+      .stars { font-size: 15px; letter-spacing: 1px; }
+      .section { padding: 70px 0; }
+      .section-head { align-items: start; flex-direction: column; gap: 16px; }
+      .program { grid-template-columns: auto 1fr; }
+      .program-tag { grid-column: 2; width: max-content; }
+      .training-stage { min-height: 380px; }
+      .image-content { padding: 24px; }
+      .image-content h3 { font-size: 28px; }
+      .score strong { font-size: 72px; }
+      .contact-card { padding: 28px; }
+      .contact-body { margin: 0 -28px -28px; padding: 0 28px 28px; }
+      .big-rating { padding: 16px; }
+      .big-rating-body { margin: 0 -16px -16px; padding: 6px 26px 26px; }
+      .hours-card { padding: 28px; }
+      .hours-body { margin: 0 -28px -28px; padding: 0 28px 28px; }
+      .map-card { min-height: 320px; }
+      .map-content { padding: 24px; }
+      .cta { padding: 70px 0; }
+      .cta-copy { padding: 28px; border-radius: 24px; }
+      .cta-stage { min-height: 260px; border-radius: 24px; }
+      .stage-tag { top: 12px; left: 12px; font-size: 10px; }
+      .ticker { padding: 20px 0 40px; }
+      .day-panel { padding: 26px; border-radius: 24px; }
+      .day-stage { min-height: 320px; border-radius: 24px; }
+      .portal-stage { height: 200px; border-radius: 24px; }
+      .dock { gap: 8px; padding: 7px 9px; bottom: 10px; }
+      .dock-badge { display: none; }
+      .dock-read { min-width: 52px; }
+      .dock-read strong { font-size: 15px; }
+      .dock-btn { width: 34px; height: 34px; }
+      .dock-btn--text { width: auto; padding: 0 11px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="content-layer">
+    <div class="top-strip">
+      <div class="container">
+        <span class="status-dot" aria-hidden="true"></span>
+        <strong>Closed · Opens 6 AM Sat</strong>
+        <span>Call ahead to confirm the latest hours.</span>
+        <span class="strip-chip"><em>4D TIME</em> <span id="stripTime">07:00</span></span>
+      </div>
+    </div>
+
+    <header id="siteHeader">
+      <nav class="nav container" aria-label="Main navigation">
+        <a href="#home" class="brand" aria-label="Iron Heaven home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 9v6M8 7v10M16 7v10M20 9v6M3 12h18" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Iron Heaven</span>
+          <span class="brand-4d">4D</span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+          <a href="#about">About</a>
+          <a href="#training">Training</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#visit">Visit</a>
+          <a href="#day">4D</a>
+        </div>
+
+        <div class="nav-actions">
+          <a class="btn btn-secondary" href="tel:+923175445206">Call Now</a>
+          <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=JWFW%2B4Q2%2C%20GT%20Rd%2C%20Jhangi%20Sayedan%2C%20Islamabad%2C%20Pakistan" target="_blank" rel="noopener">Directions</a>
+        </div>
+
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </nav>
+    </header>
+
+    <nav class="rail" aria-label="Section progress">
+      <div class="rail-track"><span class="rail-fill" id="railFill"></span></div>
+      <a class="rail-dot is-active" href="#home" data-label="Home"></a>
+      <a class="rail-dot" href="#about" data-label="About"></a>
+      <a class="rail-dot" href="#training" data-label="Training"></a>
+      <a class="rail-dot" href="#reviews" data-label="Reviews"></a>
+      <a class="rail-dot" href="#visit" data-label="Visit"></a>
+      <a class="rail-dot" href="#day" data-label="4D"></a>
+    </nav>
+
+    <main id="home">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy" data-parallax="0.05">
+            <div class="eyebrow reveal"><span class="star">★★★★★</span> 5.0 rating from 20 reviews</div>
+            <h1 class="reveal">Build strength in <span class="gradient-text">Iron Heaven.</span></h1>
+            <p class="reveal">A focused gym experience in Jhangi Sayedan, Islamabad for lifters, beginners, and anyone ready to train with purpose. Now explored in 4D — space plus time.</p>
+
+            <div class="hero-actions reveal">
+              <a class="btn btn-primary" href="tel:+923175445206">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.35 1.89.66 2.78a2 2 0 0 1-.45 2.11L8.05 9.88a16 16 0 0 0 6.07 6.07l1.27-1.27a2 2 0 0 1 2.11-.45c.89.31 1.82.53 2.78.66A2 2 0 0 1 22 16.92Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                +92 317 5445206
+              </a>
+              <a class="btn btn-secondary" href="#day">Scrub Time</a>
+            </div>
+
+            <div class="quick-stats">
+              <div class="stat tilt reveal-3d">
+                <strong class="pop-lg" data-count="5.0">5.0</strong>
+                <span class="pop">Google rating</span>
+              </div>
+              <div class="stat tilt reveal-3d">
+                <strong class="pop-lg" data-count="20">20</strong>
+                <span class="pop">listed reviews</span>
+              </div>
+              <div class="stat tilt reveal-3d">
+                <strong class="pop-lg">6 AM</strong>
+                <span class="pop">opens Saturday</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage hero-stage reveal" id="heroStage" data-stage="hero">
+            <span class="stage-tag"><i></i> Interactive 4D</span>
+            <span class="stage-hint">Move cursor · T <b id="heroT">07:00</b></span>
+            <div class="scene-overlay">
+              <div class="glass-panel tilt">
+                <div class="panel-label pop">Community score</div>
+                <div class="rating-row pop-lg">
+                  <span>5.0</span>
+                  <span class="stars">★★★★★</span>
+                </div>
+                <p style="color: var(--muted); font-size: 13px; margin-top: 6px;">Based on 20 reviews</p>
+              </div>
+              <div class="glass-panel tilt">
+                <div class="panel-label pop">Location</div>
+                <h3 class="pop-lg" style="font-size: 18px; letter-spacing: -0.02em;">GT Rd, Jhangi Sayedan</h3>
+                <p style="color: var(--muted); font-size: 13px;">Islamabad, Pakistan</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-row">
+          <span>STRENGTH</span><span>HYPERTROPHY</span><span>CONSISTENCY</span><span>POWER</span><span>CONDITIONING</span><span>IRON HEAVEN</span>
+          <span>STRENGTH</span><span>HYPERTROPHY</span><span>CONSISTENCY</span><span>POWER</span><span>CONDITIONING</span><span>IRON HEAVEN</span>
+        </div>
+        <div class="ticker-row ticker-row--reverse">
+          <span>BUILD</span><span>LIFT</span><span>REPEAT</span><span>GT ROAD</span><span>ISLAMABAD</span><span>5.0 ★</span>
+          <span>BUILD</span><span>LIFT</span><span>REPEAT</span><span>GT ROAD</span><span>ISLAMABAD</span><span>5.0 ★</span>
+        </div>
+      </div>
+
+      <section class="section" id="about">
+        <div class="container">
+          <div class="section-head reveal-3d">
+            <div>
+              <div class="section-kicker">Why Iron Heaven</div>
+              <h2>Train harder. Move better. Stay consistent.</h2>
+            </div>
+            <p class="section-copy">Iron Heaven is built around practical strength, steady progress, and a motivating local training environment.</p>
+          </div>
+
+          <div class="cards">
+            <article class="card reveal">
+              <div class="stage stage--mini" data-stage="barbell"><span class="stage-tag stage-tag--mini"><i></i> 4D</span></div>
+              <div class="card-body">
+                <h3>Strength-first atmosphere</h3>
+                <p>A serious, energetic space for focused lifting sessions and progressive workouts.</p>
+              </div>
+            </article>
+
+            <article class="card reveal">
+              <div class="stage stage--mini" data-stage="progress"><span class="stage-tag stage-tag--mini"><i></i> 4D</span></div>
+              <div class="card-body">
+                <h3>Results without guesswork</h3>
+                <p>Train with intention, track your performance, and build habits that last beyond one session.</p>
+              </div>
+            </article>
+
+            <article class="card reveal">
+              <div class="stage stage--mini" data-stage="community"><span class="stage-tag stage-tag--mini"><i></i> 4D</span></div>
+              <div class="card-body">
+                <h3>Local fitness community</h3>
+                <p>Located on GT Road in Jhangi Sayedan for convenient access in Islamabad.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="training">
+        <div class="container">
+          <div class="section-head reveal-3d">
+            <div>
+              <div class="section-kicker">Training focus</div>
+              <h2>Everything you need for a stronger routine.</h2>
+            </div>
+            <p class="section-copy">Whether you are starting fresh or chasing new personal bests, Iron Heaven gives you a strong base.</p>
+          </div>
+
+          <div class="training-layout">
+            <div class="stage training-stage reveal" data-stage="carousel">
+              <span class="stage-tag"><i></i> 4D program preview</span>
+              <div class="stage-content image-content">
+                <h3>Make every rep count.</h3>
+                <p>Show up, put in honest work, and leave stronger than when you arrived.</p>
+              </div>
+            </div>
+
+            <div class="programs">
+              <article class="program tilt reveal-3d is-active" tabindex="0">
+                <div class="program-num pop-lg">01</div>
+                <div class="pop">
+                  <h3>Strength Training</h3>
+                  <p>Build foundational power with focused weight training and progressive overload.</p>
+                </div>
+                <span class="program-tag pop">Power</span>
+              </article>
+
+              <article class="program tilt reveal-3d" tabindex="0">
+                <div class="program-num pop-lg">02</div>
+                <div class="pop">
+                  <h3>Muscle Building</h3>
+                  <p>Structured sessions for hypertrophy, form, intensity, and long-term consistency.</p>
+                </div>
+                <span class="program-tag pop">Mass</span>
+              </article>
+
+              <article class="program tilt reveal-3d" tabindex="0">
+                <div class="program-num pop-lg">03</div>
+                <div class="pop">
+                  <h3>General Fitness</h3>
+                  <p>Improve daily energy, conditioning, mobility, and confidence in the gym.</p>
+                </div>
+                <span class="program-tag pop">Fit</span>
+              </article>
+
+              <article class="program tilt reveal-3d" tabindex="0">
+                <div class="program-num pop-lg">04</div>
+                <div class="pop">
+                  <h3>Beginner Friendly</h3>
+                  <p>Start with simple routines, safe movement patterns, and steady improvements.</p>
+                </div>
+                <span class="program-tag pop">Start</span>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="reviews">
+        <div class="container">
+          <div class="section-head reveal-3d">
+            <div>
+              <div class="section-kicker">Reviews</div>
+              <h2>Rated 5.0 by the local community.</h2>
+            </div>
+            <p class="section-copy">Iron Heaven's listing shows a perfect 5.0 rating from 20 reviews.</p>
+          </div>
+
+          <div class="review-contact-grid">
+            <div class="big-rating reveal">
+              <div class="stage stage--stars" data-stage="stars">
+                <span class="stage-tag"><i></i> 20 reviews · 4D</span>
+              </div>
+              <div class="big-rating-body">
+                <div class="section-kicker">Google listing rating</div>
+                <div class="score">
+                  <strong data-count="5.0">5.0</strong>
+                  <span>/ 5</span>
+                </div>
+                <div class="stars" style="font-size: 28px;">★★★★★</div>
+                <p style="color: var(--muted); margin-top: 14px;">Based on 20 reviews from the gym listing.</p>
+
+                <div class="review-bars" aria-label="Rating breakdown visual">
+                  <div class="bar-row"><span>5 star</span><div class="bar-track"><div class="bar-fill"></div></div></div>
+                  <div class="bar-row"><span>4 star</span><div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div></div>
+                  <div class="bar-row"><span>3 star</span><div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-card reveal">
+              <div class="stage stage--call" data-stage="call">
+                <span class="stage-tag"><i></i> 4D call signal</span>
+              </div>
+              <div class="contact-body">
+                <div class="section-kicker">Quick contact</div>
+                <h2 style="font-size: clamp(26px, 3vw, 38px); margin-bottom: 12px;">Ready to visit?</h2>
+                <p style="color: var(--muted); margin-bottom: 24px;">Call the gym or open directions to reach Iron Heaven on GT Road.</p>
+
+                <div class="contact-list">
+                  <div class="contact-item tilt">
+                    <svg class="pop-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.35 1.89.66 2.78a2 2 0 0 1-.45 2.11L8.05 9.88a16 16 0 0 0 6.07 6.07l1.27-1.27a2 2 0 0 1 2.11-.45c.89.31 1.82.53 2.78.66A2 2 0 0 1 22 16.92Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="pop"><strong>Phone</strong><span>+92 317 5445206</span></div>
+                  </div>
+
+                  <div class="contact-item tilt">
+                    <svg class="pop-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 21s7-4.44 7-11a7 7 0 0 0-14 0c0 6.56 7 11 7 11Z" stroke="currentColor" stroke-width="2"/><path d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <div class="pop"><strong>Address</strong><span>JWFW+4Q2, GT Rd, Jhangi Sayedan, Islamabad</span></div>
+                  </div>
+                </div>
+
+                <div class="contact-actions">
+                  <a class="btn btn-primary" href="tel:+923175445206">Call Iron Heaven</a>
+                  <button class="btn btn-secondary" id="copyPhone" type="button">Copy Phone</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="visit">
+        <div class="container">
+          <div class="section-head reveal-3d">
+            <div>
+              <div class="section-kicker">Visit</div>
+              <h2>Plan your next workout.</h2>
+            </div>
+            <p class="section-copy">Use the information below to call, navigate, and confirm opening hours.</p>
+          </div>
+
+          <div class="hours">
+            <div class="hours-card tilt reveal-3d">
+              <div class="stage stage--clock" data-stage="clock">
+                <span class="stage-tag"><i></i> 4D clock</span>
+              </div>
+              <div class="hours-body">
+                <div class="status-large pop">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <strong>Closed</strong>
+                </div>
+                <h3 class="pop-lg">Opens 6 AM Sat</h3>
+                <p class="pop">The listing status shows: <strong style="color: #fff;">"Closed · Opens 6 AM Sat"</strong>. Call before visiting.</p>
+                <div style="margin-top: 28px; position: relative;">
+                  <a class="btn btn-primary" href="tel:+923175445206">Confirm Hours</a>
+                </div>
+              </div>
+            </div>
+
+            <a class="map-card stage reveal" data-stage="map" href="https://www.google.com/maps/search/?api=1&query=JWFW%2B4Q2%2C%20GT%20Rd%2C%20Jhangi%20Sayedan%2C%20Islamabad%2C%20Pakistan" target="_blank" rel="noopener" aria-label="Open location in Google Maps">
+              <span class="stage-tag"><i></i> 4D map · day &amp; night</span>
+              <div class="map-content">
+                <div>
+                  <div class="section-kicker">Location</div>
+                  <h3>JWFW+4Q2, GT Rd</h3>
+                  <p>Jhangi Sayedan, Islamabad, Pakistan</p>
+                </div>
+                <div>
+                  <span class="btn btn-secondary">Open Directions</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="day">
+        <div class="container">
+          <div class="section-head reveal-3d">
+            <div>
+              <div class="section-kicker">The 4th dimension</div>
+              <h2>Scrub through a day at Iron Heaven.</h2>
+            </div>
+            <p class="section-copy">4D = 3D space + time. Drag the timeline at the bottom of the screen — or tap a phase — and watch the bar load up, the sun cross the sky, and the whole gym shift from dawn to night.</p>
+          </div>
+
+          <div class="day-layout">
+            <div class="day-panel reveal">
+              <div class="day-readout">
+                <span class="day-time" id="dayTime">07:00</span>
+                <span class="day-phase" id="dayPhase">Morning</span>
+              </div>
+
+              <div class="day-load">
+                <span>Bar load</span>
+                <div class="day-meter"><i id="dayMeter"></i></div>
+                <strong id="dayLoad">0 / 8</strong>
+              </div>
+
+              <div class="day-chips" id="dayChips">
+                <button class="chip" type="button" data-hour="6">6 AM · Opening</button>
+                <button class="chip" type="button" data-hour="9">9 AM · Morning</button>
+                <button class="chip" type="button" data-hour="13">1 PM · Midday</button>
+                <button class="chip" type="button" data-hour="18">6 PM · Evening</button>
+                <button class="chip" type="button" data-hour="22">10 PM · Night</button>
+              </div>
+
+              <p class="day-note">Visual 4D preview only. The listing status is “Closed · Opens 6 AM Sat” — call to confirm the latest hours.</p>
+            </div>
+
+            <div class="stage day-stage reveal" data-stage="day">
+              <span class="stage-tag"><i></i> Time-lapse barbell</span>
+              <span class="stage-hint">Plates load with time</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container">
+          <div class="cta-box">
+            <div class="cta-copy reveal-3d" data-parallax="0.03">
+              <div class="section-kicker">Start today</div>
+              <h2>Make Iron Heaven your next training stop.</h2>
+              <p>Call now, get directions, and show up ready to put in the work.</p>
+              <div class="cta-actions">
+                <a class="btn btn-primary" href="tel:+923175445206">Call Gym</a>
+                <a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&query=JWFW%2B4Q2%2C%20GT%20Rd%2C%20Jhangi%20Sayedan%2C%20Islamabad%2C%20Pakistan" target="_blank" rel="noopener">Directions</a>
+              </div>
+            </div>
+
+            <div class="stage cta-stage reveal" data-stage="tunnel">
+              <span class="stage-tag"><i></i> 4D tunnel · scroll + time</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="portal">
+        <div class="container">
+          <div class="stage portal-stage reveal" data-stage="portal">
+            <span class="stage-tag"><i></i> 4D portal · time-driven</span>
+            <div class="portal-text" aria-hidden="true">
+              <div>IRON HEAVEN<small>3D SPACE + TIME</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-content">
+        <div>
+          <strong style="color: #fff;">Iron Heaven</strong>
+          <span> · JWFW+4Q2, GT Rd, Jhangi Sayedan, Islamabad</span>
+        </div>
+        <div class="footer-links">
+          <a href="tel:+923175445206">+92 317 5445206</a>
+          <a href="#reviews">5.0 Rating</a>
+          <a href="#day">4D Time</a>
+          <a href="#home" class="to-top" aria-label="Back to top">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 4D TIME DOCK -->
+  <div class="dock" id="dock" role="group" aria-label="4D time controls">
+    <span class="dock-badge">4D</span>
+    <button class="dock-btn" id="timePlay" type="button" aria-label="Pause time" aria-pressed="true">
+      <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+    </button>
+    <div class="dock-read">
+      <strong id="timeLabel">07:00</strong>
+      <span id="phaseLabel">Morning</span>
+    </div>
+    <input id="timeSlider" type="range" min="0" max="24" step="0.05" value="7" aria-label="Time of day" />
+    <button class="dock-btn dock-btn--text" id="timeLive" type="button">Live</button>
+    <div class="hud" aria-hidden="true">
+      <span>X <b id="hudX">0.00</b></span>
+      <span>Y <b id="hudY">0.00</b></span>
+      <span>Z <b id="hudZ">0.0</b></span>
+      <span>T <b id="hudT">07:00</b></span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Phone number copied</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const $ = (s, c) => (c || document).querySelector(s);
+      const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+      const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      const view = { w: window.innerWidth, h: window.innerHeight };
+      const pointer = { x: 0, y: 0, px: -9999, py: -9999 };
+
+      /* ======================= UI ======================= */
+      const header = $('#siteHeader');
+      const menuBtn = $('#menuBtn');
+      const navLinks = $('#navLinks');
+      const toast = $('#toast');
+
+      menuBtn.addEventListener('click', () => {
+        const isOpen = header.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      $$('a', navLinks).forEach((link) => {
+        link.addEventListener('click', () => {
+          header.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+
+      const copyPhone = $('#copyPhone');
+      copyPhone.addEventListener('click', async () => {
+        const phone = '+92 317 5445206';
+        try {
+          await navigator.clipboard.writeText(phone);
+          showToast('Phone number copied!');
+        } catch (e) {
+          showToast(phone);
+        }
+      });
+
+      // Button spotlight
+      $$('.btn').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          btn.style.setProperty('--mouse-x', ((e.clientX - rect.left) / rect.width) * 100 + '%');
+          btn.style.setProperty('--mouse-y', ((e.clientY - rect.top) / rect.height) * 100 + '%');
+        });
+      });
+
+      // 3D tilt cards
+      if (finePointer && !reduceMotion) {
+        $$('.tilt').forEach((el) => {
+          el.addEventListener('mouseenter', () => el.classList.add('is-tilting'));
+          el.addEventListener('mousemove', (e) => {
+            const r = el.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            el.style.setProperty('--ry', ((px - 0.5) * 16).toFixed(2) + 'deg');
+            el.style.setProperty('--rx', ((0.5 - py) * 14).toFixed(2) + 'deg');
+            el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+            el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+            el.style.setProperty('--glare', '1');
+          });
+          el.addEventListener('mouseleave', () => {
+            el.classList.remove('is-tilting');
+            el.style.setProperty('--rx', '0deg');
+            el.style.setProperty('--ry', '0deg');
+            el.style.setProperty('--glare', '0');
+          });
+        });
+      }
+
+      // Reveal on scroll
+      const revealEls = $$('.reveal, .reveal-3d');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry, index) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            setTimeout(() => {
+              el.classList.add('visible');
+              // drop the reveal classes afterwards so tilt / hover transforms take over
+              setTimeout(() => el.classList.remove('reveal', 'reveal-3d'), 1100);
+            }, index * 90);
+            observer.unobserve(el);
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+
+      // Count up numbers
+      $$('[data-count]').forEach((el) => {
+        const target = parseFloat(el.dataset.count);
+        const decimals = (el.dataset.count.split('.')[1] || '').length;
+        if (reduceMotion) { el.textContent = target.toFixed(decimals); return; }
+        const start = performance.now();
+        const duration = 1500;
+        (function tick(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * e).toFixed(decimals);
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+
+      // Progress rail + DOM parallax
+      const railFill = $('#railFill');
+      const railDots = $$('.rail-dot');
+      const railSections = railDots.map((a) => $(a.getAttribute('href')));
+      const parallaxEls = finePointer && !reduceMotion ? $$('[data-parallax]') : [];
+
+      function updateRail() {
+        const vh = window.innerHeight;
+        const max = document.documentElement.scrollHeight - vh;
+        const p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+        if (railFill) railFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+        let active = 0;
+        railSections.forEach((sec, i) => {
+          if (sec && sec.getBoundingClientRect().top <= vh * 0.45) active = i;
+        });
+        railDots.forEach((d, i) => d.classList.toggle('is-active', i === active));
+      }
+
+      function updateParallax() {
+        const vh = window.innerHeight;
+        parallaxEls.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const center = r.top + r.height / 2 - vh / 2;
+          const depth = parseFloat(el.dataset.parallax) || 0;
+          el.style.transform = 'translate3d(0,' + (-center * depth).toFixed(1) + 'px,0)';
+        });
+      }
+
+      let scrollTick = false;
+      function onScroll() {
+        if (scrollTick) return;
+        scrollTick = true;
+        requestAnimationFrame(() => {
+          scrollTick = false;
+          updateRail();
+          updateParallax();
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      updateRail();
+      updateParallax();
+
+      // Pointer (shared by DOM + WebGL)
+      function onPointer(clientX, clientY) {
+        pointer.px = clientX;
+        pointer.py = clientY;
+        pointer.x = (clientX / view.w) * 2 - 1;
+        pointer.y = (clientY / view.h) * 2 - 1;
+      }
+      window.addEventListener('pointermove', (e) => onPointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        const t = e.touches[0];
+        if (t) onPointer(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        view.w = window.innerWidth;
+        view.h = window.innerHeight;
+      });
+
+      /* ======================= 4D TIME ======================= */
+      const timeState = { hour: reduceMotion ? 9 : 7, auto: !reduceMotion, live: false, goal: null, speed: 0.42 };
+      const tod = { hour: timeState.hour, day: 1, golden: 0, night: 0 };
+
+      const timeSlider = $('#timeSlider');
+      const timeLabel = $('#timeLabel');
+      const phaseLabel = $('#phaseLabel');
+      const timePlay = $('#timePlay');
+      const timeLive = $('#timeLive');
+      const stripTime = $('#stripTime');
+      const heroT = $('#heroT');
+      const dayTime = $('#dayTime');
+      const dayPhase = $('#dayPhase');
+      const dayLoad = $('#dayLoad');
+      const dayMeter = $('#dayMeter');
+      const hudX = $('#hudX');
+      const hudY = $('#hudY');
+      const hudZ = $('#hudZ');
+      const hudT = $('#hudT');
+      const chips = $$('.chip');
+
+      const dayAmount = (h) => smooth(5.2, 7.6, h) * (1 - smooth(17.6, 20.2, h));
+      const goldenAmount = (h) => Math.exp(-Math.pow((h - 6.4) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.6) / 1.2, 2));
+
+      function phaseName(h) {
+        if (h < 5) return 'Night';
+        if (h < 7.5) return 'Dawn';
+        if (h < 11.5) return 'Morning';
+        if (h < 15) return 'Midday';
+        if (h < 17.5) return 'Afternoon';
+        if (h < 20.5) return 'Evening';
+        return 'Night';
+      }
+
+      const fmtHour = (h) => {
+        const w = ((h % 24) + 24) % 24;
+        const hh = Math.floor(w);
+        const mm = Math.min(59, Math.floor((w - hh) * 60));
+        return pad2(hh) + ':' + pad2(mm);
+      };
+
+      let lastTimeText = '';
+      let lastPhase = '';
+      let lastLoad = -1;
+      let lastChip = -2;
+      let hudClock = 0;
+
+      function updateTimeUI(dt) {
+        const h = timeState.hour;
+        const text = fmtHour(h);
+        if (text !== lastTimeText) {
+          lastTimeText = text;
+          timeLabel.textContent = text;
+          hudT.textContent = text;
+          dayTime.textContent = text;
+          stripTime.textContent = text;
+          if (heroT) heroT.textContent = text;
+        }
+        const ph = phaseName(h);
+        if (ph !== lastPhase) {
+          lastPhase = ph;
+          phaseLabel.textContent = ph;
+          dayPhase.textContent = ph;
+        }
+
+        const dragging = document.activeElement === timeSlider && !timeState.auto && !timeState.live && timeState.goal == null;
+        if (!dragging) timeSlider.value = h.toFixed(2);
+
+        const n = Math.round(clamp((h - 6) / 14, 0, 1) * 8);
+        if (n !== lastLoad) {
+          lastLoad = n;
+          dayLoad.textContent = n + ' / 8';
+          dayMeter.style.width = (n / 8) * 100 + '%';
+        }
+
+        let active = -1;
+        chips.forEach((c, i) => {
+          const ch = parseFloat(c.dataset.hour);
+          const d = Math.abs(h - ch);
+          if (Math.min(d, 24 - d) < 1.2) active = i;
+        });
+        if (active !== lastChip) {
+          lastChip = active;
+          chips.forEach((c, i) => c.classList.toggle('is-active', i === active));
+        }
+
+        hudClock += dt;
+        if (hudClock > 0.1) {
+          hudClock = 0;
+          const max = Math.max(1, document.documentElement.scrollHeight - view.h);
+          hudX.textContent = pointer.x.toFixed(2);
+          hudY.textContent = (-pointer.y).toFixed(2);
+          hudZ.textContent = (-clamp(window.scrollY / max, 0, 1) * 260).toFixed(1);
+        }
+      }
+
+      function syncTimeButtons() {
+        timePlay.classList.toggle('is-paused', !timeState.auto);
+        timePlay.setAttribute('aria-label', timeState.auto ? 'Pause time' : 'Play time');
+        timePlay.setAttribute('aria-pressed', String(timeState.auto));
+        timeLive.classList.toggle('is-active', timeState.live);
+      }
+
+      function tickTime(dt) {
+        if (timeState.goal != null) {
+          const diff = ((timeState.goal - timeState.hour + 36) % 24) - 12;
+          if (Math.abs(diff) < 0.03) {
+            timeState.hour = timeState.goal;
+            timeState.goal = null;
+          } else {
+            timeState.hour = (timeState.hour + diff * Math.min(1, dt * 5) + 24) % 24;
+          }
+        } else if (timeState.auto) {
+          timeState.hour = (timeState.hour + dt * timeState.speed) % 24;
+        } else if (timeState.live) {
+          const d = new Date();
+          timeState.hour = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+        }
+        const h = timeState.hour;
+        tod.hour = h;
+        tod.day = dayAmount(h);
+        tod.night = 1 - tod.day;
+        tod.golden = clamp(goldenAmount(h), 0, 1);
+        updateTimeUI(dt);
+      }
+
+      timePlay.addEventListener('click', () => {
+        timeState.auto = !timeState.auto;
+        if (timeState.auto) { timeState.live = false; timeState.goal = null; }
+        syncTimeButtons();
+      });
+
+      timeLive.addEventListener('click', () => {
+        timeState.live = !timeState.live;
+        if (timeState.live) { timeState.auto = false; timeState.goal = null; }
+        syncTimeButtons();
+      });
+
+      timeSlider.addEventListener('input', () => {
+        timeState.hour = parseFloat(timeSlider.value) % 24;
+        timeState.auto = false;
+        timeState.live = false;
+        timeState.goal = null;
+        syncTimeButtons();
+      });
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          timeState.goal = parseFloat(chip.dataset.hour);
+          timeState.auto = false;
+          timeState.live = false;
+          syncTimeButtons();
+        });
+      });
+
+      syncTimeButtons();
+
+      let last = performance.now();
+      function uiLoop(now) {
+        requestAnimationFrame(uiLoop);
+        if (document.hidden) { last = now; return; }
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        tickTime(dt);
+      }
+
+      /* ======================= 3D + TIME ======================= */
+      if (typeof THREE === 'undefined') {
+        document.body.classList.add('no-webgl');
+        requestAnimationFrame(uiLoop);
+        return;
+      }
+
+      function init3D() {
+        const canvas = $('#three-canvas');
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        } catch (err) {
+          document.body.classList.add('no-webgl');
+          requestAnimationFrame(uiLoop);
+          return;
+        }
+
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          document.body.classList.add('no-webgl');
+        });
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.setClearColor(0x000000, 0);
+        renderer.autoClear = false;
+
+        /* ----- procedural studio environment for metal reflections ----- */
+        let envTex = null;
+        try {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          const envScene = new THREE.Scene();
+          envScene.add(new THREE.Mesh(
+            new THREE.BoxGeometry(30, 30, 30),
+            new THREE.MeshBasicMaterial({ color: 0x080808, side: THREE.BackSide })
+          ));
+          const panel = (hex, k, pos, scl) => {
+            const m = new THREE.Mesh(
+              new THREE.BoxGeometry(1, 1, 1),
+              new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k) })
+            );
+            m.position.set(pos[0], pos[1], pos[2]);
+            m.scale.set(scl[0], scl[1], scl[2]);
+            envScene.add(m);
+          };
+          panel(0xff7a1a, 7, [0, 13, 0], [14, 0.6, 14]);
+          panel(0xffffff, 5, [-13, 4, 6], [0.6, 9, 9]);
+          panel(0xff4d00, 6, [13, -3, -4], [0.6, 8, 12]);
+          panel(0xffc58a, 3, [0, 3, -13], [12, 6, 0.6]);
+          panel(0x2a3550, 2, [0, -13, 0], [20, 0.6, 20]);
+          panel(0xffffff, 3, [4, 6, 13], [8, 4, 0.6]);
+          envTex = pmrem.fromScene(envScene, 0.035).texture;
+          pmrem.dispose();
+        } catch (err) {
+          envTex = null;
+        }
+
+        renderer.setScissorTest(true);
+
+        /* ----- materials ----- */
+        const M = {
+          orange: new THREE.MeshStandardMaterial({ color: 0xff6a00, metalness: 0.75, roughness: 0.32 }),
+          orangeGlow: new THREE.MeshStandardMaterial({ color: 0xff6a00, metalness: 0.55, roughness: 0.4, emissive: 0xff3a00, emissiveIntensity: 0.45 }),
+          dark: new THREE.MeshStandardMaterial({ color: 0x1b1b1b, metalness: 0.85, roughness: 0.38 }),
+          hex: new THREE.MeshStandardMaterial({ color: 0x161616, metalness: 0.7, roughness: 0.5, flatShading: true }),
+          chrome: new THREE.MeshStandardMaterial({ color: 0xe6e6e6, metalness: 1, roughness: 0.14 }),
+          gold: new THREE.MeshStandardMaterial({ color: 0xffb347, metalness: 1, roughness: 0.22, emissive: 0xff6a00, emissiveIntensity: 0.35 }),
+          glowLine: new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.6 }),
+          glowCore: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa24a).multiplyScalar(2.2) }),
+          ground: new THREE.MeshStandardMaterial({ color: 0x070707, metalness: 0.5, roughness: 0.75 }),
+          road: new THREE.MeshStandardMaterial({ color: 0x151515, metalness: 0.3, roughness: 0.65 }),
+          building: new THREE.MeshStandardMaterial({ color: 0x101010, metalness: 0.7, roughness: 0.45 }),
+          edgeLine: new THREE.LineBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.55 }),
+          route: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff7a1a).multiplyScalar(1.6) })
+        };
+
+        /* ----- time-of-day palette ----- */
+        const C = (hex) => new THREE.Color(hex);
+        const PAL = {
+          nightTop: C(0x03040c), nightHor: C(0x1a0d08),
+          dayTop: C(0x1c0f08), dayHor: C(0x7a3410), goldHor: C(0xb8520f),
+          hemiNight: C(0x8fa6ff), hemiDay: C(0xfff0dc),
+          groundNight: C(0x07060f), groundDay: C(0x2a1204),
+          keyNight: C(0x9fb6ff), keyDay: C(0xfff2e0), keyGold: C(0xffa860),
+          sunCol: C(0xffd9a0), moonCol: C(0xdfe8ff),
+          sunGlow: C(0xff8a2a), moonGlow: C(0x8fa6ff),
+          screenNight: C(0xff7a1a), screenDay: C(0xd9601a)
+        };
+
+        /* ----- helpers ----- */
+        function mulberry32(a) {
+          return function () {
+            let t = (a += 0x6d2b79f5);
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        const geoCache = new Map();
+        const cached = (key, make) => {
+          if (!geoCache.has(key)) geoCache.set(key, make());
+          return geoCache.get(key);
+        };
+        const V2 = (x, y) => new THREE.Vector2(x, y);
+        const unitBox = new THREE.BoxGeometry(1, 1, 1);
+        const PI = Math.PI;
+
+        // Weight plate with a real hole (lathe profile with crisp edges)
+        function makePlate(outer, inner, t, mat, opts) {
+          const g = new THREE.Group();
+          const geo = cached('plate|' + outer + '|' + inner + '|' + t, () => {
+            const h = t / 2;
+            const rim = Math.min(0.16, outer * 0.14);
+            const c = Math.min(0.62, t * 0.62);
+            const b = Math.min(0.03, t * 0.15);
+            const pts = [
+              V2(inner, -c), V2(inner, -c),
+              V2(outer - rim, -c), V2(outer - rim, -c),
+              V2(outer - rim, -h), V2(outer - rim, -h),
+              V2(outer - b, -h), V2(outer - b, -h),
+              V2(outer, -h + b), V2(outer, -h + b),
+              V2(outer, h - b), V2(outer, h - b),
+              V2(outer - b, h), V2(outer - b, h),
+              V2(outer - rim, h), V2(outer - rim, h),
+              V2(outer - rim, c), V2(outer - rim, c),
+              V2(inner, c), V2(inner, c),
+              V2(inner, -c)
+            ];
+            return new THREE.LatheGeometry(pts, 56);
+          });
+          g.add(new THREE.Mesh(geo, mat));
+
+          if (opts && opts.notches) {
+            const n = opts.notches;
+            const notchMat = opts.notchMat || M.dark;
+            for (let i = 0; i < n; i++) {
+              const a = (i / n) * PI * 2;
+              const box = new THREE.Mesh(unitBox, notchMat);
+              box.position.set(Math.cos(a) * (outer - 0.03), 0, Math.sin(a) * (outer - 0.03));
+              box.rotation.y = -a;
+              box.scale.set(0.1, t + 0.05, Math.max(0.12, outer * 0.2));
+              g.add(box);
+            }
+          }
+          return g;
+        }
+
+        function makeDumbbell(s) {
+          const g = new THREE.Group();
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.5, 16), M.chrome);
+          handle.rotation.z = PI / 2;
+          g.add(handle);
+          [-1, 1].forEach((side) => {
+            const head = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.62, 6), M.hex);
+            head.rotation.z = PI / 2;
+            head.position.x = side * 1.0;
+            g.add(head);
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 6), M.orange);
+            band.rotation.z = PI / 2;
+            band.position.x = side * 0.74;
+            g.add(band);
+          });
+          g.scale.setScalar(s || 1);
+          return g;
+        }
+
+        function makeBarbell(o) {
+          const opt = o || {};
+          const length = opt.length || 6;
+          const shaftR = opt.shaftR || 0.055;
+          const plates = opt.plates || [[0.9, 0.22, M.orange]];
+          const mat = opt.mat || null;
+          const pick = (m) => mat || m;
+          const g = new THREE.Group();
+          const spin = new THREE.Group();
+          g.add(spin);
+          g.userData.spin = spin;
+
+          const sleeveLen = opt.sleeveLen || Math.min(1.4, length * 0.24);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftR, shaftR, length - sleeveLen * 2, 20), pick(M.chrome));
+          shaft.rotation.z = PI / 2;
+          spin.add(shaft);
+
+          [-1, 1].forEach((side) => {
+            const x0 = length / 2 - sleeveLen;
+            const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(shaftR * 1.6, shaftR * 1.6, sleeveLen, 20), pick(M.chrome));
+            sleeve.rotation.z = PI / 2;
+            sleeve.position.x = side * (x0 + sleeveLen / 2);
+            spin.add(sleeve);
+
+            const flange = new THREE.Mesh(new THREE.CylinderGeometry(shaftR * 3, shaftR * 3, 0.06, 24), pick(M.chrome));
+            flange.rotation.z = PI / 2;
+            flange.position.x = side * (x0 + 0.03);
+            spin.add(flange);
+
+            let x = x0 + 0.08;
+            plates.forEach((p) => {
+              const r = p[0], t = p[1], pm = pick(p[2] || M.orange);
+              const plate = makePlate(r, shaftR * 1.75, t, pm, (opt.notches && !mat) ? { notches: opt.notches, notchMat: (p[2] || M.orange) === M.dark ? M.orange : M.dark } : null);
+              plate.rotation.order = 'ZYX';
+              plate.rotation.z = PI / 2;
+              plate.rotation.y = Math.random() * PI * 2;
+              plate.position.x = side * (x + t / 2);
+              spin.add(plate);
+              x += t + 0.012;
+            });
+
+            if (!opt.noCollar) {
+              const collar = new THREE.Mesh(new THREE.CylinderGeometry(shaftR * 2.6, shaftR * 2.6, 0.12, 24), pick(M.dark));
+              collar.rotation.z = PI / 2;
+              collar.position.x = side * (x + 0.07);
+              spin.add(collar);
+            }
+          });
+          return g;
+        }
+
+        function makeKettlebell(s) {
+          const g = new THREE.Group();
+          const profile = new THREE.SplineCurve([
+            V2(0.001, -0.66), V2(0.34, -0.66), V2(0.6, -0.36), V2(0.68, 0.02), V2(0.56, 0.4), V2(0.3, 0.6), V2(0.001, 0.64)
+          ]).getPoints(30);
+          g.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 40), M.dark));
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.675, 0.035, 10, 48), M.orange);
+          band.rotation.x = PI / 2;
+          band.position.y = 0.02;
+          g.add(band);
+          const arc = PI * 1.15;
+          const handle = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 14, 40, arc), M.chrome);
+          handle.rotation.z = (PI - arc) / 2;
+          handle.position.y = 0.66;
+          g.add(handle);
+          g.scale.setScalar(s || 1);
+          return g;
+        }
+
+        function makePin() {
+          const g = new THREE.Group();
+          const pts = [V2(0.001, -1.25), V2(0.2, -0.35)];
+          for (let i = 0; i <= 14; i++) {
+            const a = ((-60 + (150 * i) / 14) * PI) / 180;
+            pts.push(V2(Math.max(0.001, Math.cos(a) * 0.55), 0.25 + Math.sin(a) * 0.55));
+          }
+          g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 40), M.orangeGlow));
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 20), M.chrome);
+          dot.position.set(0, 0.3, 0.42);
+          g.add(dot);
+          return g;
+        }
+
+        const starGeo = cached('star', () => {
+          const shape = new THREE.Shape();
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * PI * 2 + PI / 2;
+            const r = i % 2 ? 0.2 : 0.46;
+            const x = Math.cos(a) * r, y = Math.sin(a) * r;
+            if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+          }
+          shape.closePath();
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 2 });
+          geo.center();
+          return geo;
+        });
+
+        // glowing ember particles
+        const emberMats = [];
+        function makeEmbers(count, sx, sy, sz, zOffset, sizeMin, sizeMax, scale, seed) {
+          const r = mulberry32(seed);
+          const pos = new Float32Array(count * 3);
+          const col = new Float32Array(count * 3);
+          const siz = new Float32Array(count);
+          for (let i = 0; i < count; i++) {
+            pos[i * 3] = (r() - 0.5) * sx;
+            pos[i * 3 + 1] = (r() - 0.5) * sy;
+            pos[i * 3 + 2] = (r() - 0.5) * sz + zOffset;
+            const k = r();
+            col[i * 3] = 1;
+            col[i * 3 + 1] = 0.35 + k * 0.45;
+            col[i * 3 + 2] = 0.05 + k * 0.2;
+            siz[i] = sizeMin + r() * (sizeMax - sizeMin);
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          geo.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+          const mat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 }, uScale: { value: scale }, uGain: { value: 1 } },
+            vertexShader: [
+              'attribute float size;',
+              'attribute vec3 color;',
+              'varying vec3 vColor;',
+              'uniform float uTime;',
+              'uniform float uPixelRatio;',
+              'uniform float uScale;',
+              'void main() {',
+              '  vColor = color;',
+              '  vec3 pos = position;',
+              '  pos.y += sin(uTime * 0.35 + position.x * 0.35) * 0.6;',
+              '  pos.x += cos(uTime * 0.25 + position.z * 0.3) * 0.5;',
+              '  vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);',
+              '  gl_PointSize = size * uPixelRatio * (uScale / -mvPosition.z);',
+              '  gl_Position = projectionMatrix * mvPosition;',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'varying vec3 vColor;',
+              'uniform float uGain;',
+              'void main() {',
+              '  float d = length(gl_PointCoord - vec2(0.5));',
+              '  if (d > 0.5) discard;',
+              '  float a = pow(1.0 - d * 2.0, 1.6) * 0.8 * uGain;',
+              '  gl_FragColor = vec4(vColor, a);',
+              '}'
+            ].join('\n'),
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          emberMats.push(mat);
+          return new THREE.Points(geo, mat);
+        }
+
+        // light rig shared by every scene — re-lit by the 4D time dimension
+        function makeRig(scene) {
+          const hemi = new THREE.HemisphereLight(0xffffff, 0x140800, 0.5);
+          const key = new THREE.DirectionalLight(0xffffff, 1.4);
+          key.position.set(-4, 8, 6);
+          const p1 = new THREE.PointLight(0xff6b00, 8, 40);
+          p1.position.set(6, 3, 6);
+          const p2 = new THREE.PointLight(0xff3d00, 5, 40);
+          p2.position.set(-7, -2, -3);
+          scene.add(hemi, key, p1, p2);
+          return { hemi, key, p1, p2 };
+        }
+
+        function applyRig(rig, d, g) {
+          if (!rig) return;
+          rig.hemi.intensity = lerp(0.36, 0.9, d);
+          rig.hemi.color.copy(PAL.hemiNight).lerp(PAL.hemiDay, d);
+          rig.hemi.groundColor.copy(PAL.groundNight).lerp(PAL.groundDay, d);
+          rig.key.intensity = lerp(0.6, 2.1, d);
+          rig.key.color.copy(PAL.keyNight).lerp(PAL.keyDay, d).lerp(PAL.keyGold, g * 0.6);
+          rig.p1.intensity = lerp(13, 6, d);
+          rig.p2.intensity = lerp(8, 4, d);
+        }
+
+        /* ================= BACKGROUND WORLD (camera descends as you scroll, sky follows the clock) ================= */
+        const WORLD_H = 260;
+        const bg = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(60, 1, 0.1, 400) };
+        if (envTex) bg.scene.environment = envTex;
+        bg.scene.fog = new THREE.FogExp2(0x000000, 0.016);
+        bg.scene.add(bg.camera);
+
+        const bgRig = makeRig(bg.scene);
+        bgRig.p1.position.set(10, 4, -8);
+        bg.scene.remove(bgRig.p1);
+        bg.camera.add(bgRig.p1);
+        bgRig.p1.distance = 90;
+        bgRig.p2.position.set(-8, -3, -6);
+        bg.scene.remove(bgRig.p2);
+        bg.camera.add(bgRig.p2);
+
+        // sky dome
+        const skyMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTop: { value: new THREE.Color(0x03040c) },
+            uHor: { value: new THREE.Color(0x1a0d08) },
+            uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+            uSunCol: { value: new THREE.Color(1, 0.6, 0.25) },
+            uSun: { value: 0 }
+          },
+          vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: [
+            'uniform vec3 uTop;',
+            'uniform vec3 uHor;',
+            'uniform vec3 uSunDir;',
+            'uniform vec3 uSunCol;',
+            'uniform float uSun;',
+            'varying vec3 vDir;',
+            'void main() {',
+            '  vec3 d = normalize(vDir);',
+            '  float g = pow(1.0 - abs(d.y), 3.5);',
+            '  vec3 col = mix(uTop, uHor, g);',
+            '  float s = max(dot(d, normalize(uSunDir)), 0.0);',
+            '  col += uSunCol * (pow(s, 42.0) * uSun + pow(s, 6.0) * uSun * 0.2);',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n'),
+          side: THREE.BackSide,
+          depthWrite: false,
+          depthTest: false,
+          fog: false
+        });
+        const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), skyMat);
+        sky.renderOrder = -10;
+        sky.frustumCulled = false;
+        bg.camera.add(sky);
+
+        // sun + moon
+        const sun = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 24), new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false, toneMapped: false }));
+        const sunGlowMat = new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+        sun.add(new THREE.Mesh(new THREE.SphereGeometry(17, 24, 24), sunGlowMat));
+        bg.camera.add(sun);
+
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 24), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, fog: false, toneMapped: false }));
+        const moonGlowMat = new THREE.MeshBasicMaterial({ color: 0x8fa6ff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
+        moon.add(new THREE.Mesh(new THREE.SphereGeometry(13, 24, 24), moonGlowMat));
+        bg.camera.add(moon);
+
+        // stars
+        const starsMat = new THREE.PointsMaterial({ color: 0xcfe0ff, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+        (function () {
+          const r = mulberry32(99);
+          const arr = new Float32Array(700 * 3);
+          for (let i = 0; i < 700; i++) {
+            const u = r() * PI * 2;
+            const y = -0.35 + r() * 1.35;
+            const rad = Math.sqrt(Math.max(0, 1 - Math.min(1, y * y)));
+            arr[i * 3] = Math.cos(u) * rad * 250;
+            arr[i * 3 + 1] = y * 250;
+            arr[i * 3 + 2] = Math.sin(u) * rad * 250;
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+          const pts = new THREE.Points(geo, starsMat);
+          pts.frustumCulled = false;
+          bg.camera.add(pts);
+        })();
+
+        const sunDir = new THREE.Vector3();
+        const moonDir = new THREE.Vector3();
+
+        const rnd = mulberry32(7);
+        const floaters = [];
+        for (let i = 0; i < 26; i++) {
+          const y = 14 - (i / 25) * (WORLD_H + 28);
+          const side = i % 2 ? 1 : -1;
+          const x = side * (9 + rnd() * 14);
+          const z = -6 - rnd() * 26;
+          const kind = i % 4;
+          let obj;
+          if (kind === 0) obj = makePlate(1.5 + rnd() * 1.2, 0.4, 0.36, i % 8 ? M.orange : M.dark, { notches: 8 });
+          else if (kind === 1) obj = makeDumbbell(1.2 + rnd() * 0.8);
+          else if (kind === 2) obj = makeKettlebell(1.1 + rnd() * 0.6);
+          else obj = makeBarbell({ length: 5, plates: [[0.8, 0.2, M.orange], [0.62, 0.18, M.dark]] });
+          obj.position.set(x, y, z);
+          obj.rotation.set(rnd() * PI, rnd() * PI, rnd() * PI);
+          bg.scene.add(obj);
+          floaters.push({ obj, baseY: y, rx: (rnd() - 0.5) * 0.7, ry: (rnd() - 0.5) * 0.7, phase: rnd() * 6.28, amp: 0.4 + rnd() * 0.6 });
+        }
+
+        const rings = [];
+        for (let i = 0; i < 9; i++) {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(7 + rnd() * 8, 0.05, 8, 90),
+            new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.1 + rnd() * 0.12 })
+          );
+          ring.position.set((rnd() - 0.5) * 30, 6 - i * (WORLD_H / 8), -14 - rnd() * 14);
+          ring.rotation.set(rnd() * 3, rnd() * 3, 0);
+          bg.scene.add(ring);
+          rings.push(ring);
+        }
+
+        // vertical speed lines give a sense of descending
+        (function () {
+          const arr = [];
+          for (let i = 0; i < 170; i++) {
+            const x = (rnd() - 0.5) * 70;
+            const z = -4 - rnd() * 40;
+            const y = 20 - rnd() * (WORLD_H + 40);
+            const len = 3 + rnd() * 8;
+            arr.push(x, y, z, x, y + len, z);
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+          const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false }));
+          bg.scene.add(lines);
+        })();
+
+        const bgEmbers = makeEmbers(1500, 80, WORLD_H + 60, 60, -16, 0.8, 2.6, 130, 11);
+        bg.scene.add(bgEmbers);
+
+        /* ================= STAGES (one 4D scene per section window) ================= */
+        const stages = [];
+        function createStage(el, build, opts) {
+          if (!el) return null;
+          const options = opts || {};
+          const scene = new THREE.Scene();
+          if (envTex) scene.environment = envTex;
+          const rig = makeRig(scene);
+          const camera = new THREE.PerspectiveCamera(options.fov || 45, 1, 0.1, 200);
+          const update = build(scene, camera) || function () {};
+          const stage = { el, scene, camera, rig, update, w: 0, h: 0 };
+          stages.push(stage);
+          return stage;
+        }
+
+        // HERO — barbell with time-smear ghosts (the 4th dimension made visible), dumbbell, kettlebell, halo and grid floor
+        createStage($('[data-stage="hero"]'), (scene, camera) => {
+          camera.position.set(0, 0.4, 10);
+          const bar = makeBarbell({
+            length: 7.4,
+            plates: [[1.05, 0.26, M.orange], [0.9, 0.22, M.dark], [0.72, 0.2, M.orange]],
+            notches: 8
+          });
+          bar.position.set(0, 0.9, 0);
+          scene.add(bar);
+
+          // long-exposure "time ghosts": the same bar a few moments ago
+          const ghostMats = [0.24, 0.17, 0.12, 0.08, 0.05].map((o) => new THREE.MeshStandardMaterial({
+            color: 0xff6a00, metalness: 0.6, roughness: 0.4, emissive: 0xff3a00, emissiveIntensity: 0.7,
+            transparent: true, opacity: o, depthWrite: false
+          }));
+          const ghosts = ghostMats.map((m) => {
+            const g = makeBarbell({ length: 7.4, plates: [[1.05, 0.26], [0.9, 0.22], [0.72, 0.2]], mat: m });
+            g.position.set(0, 0.9, 0);
+            scene.add(g);
+            return g;
+          });
+          const pose = { rx: 0, ry: 0, rz: 0, y: 0, spin: 0 };
+          function barPose(tt, lx, ly, o) {
+            o.rx = 0.2 + Math.sin(tt * 0.5) * 0.08;
+            o.ry = 0.45 + Math.sin(tt * 0.35) * 0.25 + lx * 0.3;
+            o.rz = -0.32 + Math.sin(tt * 0.6) * 0.05 + ly * 0.18;
+            o.y = 0.9 + Math.sin(tt * 0.9) * 0.15;
+            o.spin = tt * 0.5;
+            return o;
+          }
+          function applyPose(b, o) {
+            b.rotation.set(o.rx, o.ry, o.rz);
+            b.position.y = o.y;
+            b.userData.spin.rotation.x = o.spin;
+          }
+
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.03, 10, 140), M.glowLine);
+          halo.position.set(0, 0.7, -2.5);
+          scene.add(halo);
+          const halo2 = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.018, 10, 140), M.glowLine);
+          halo2.position.set(0, 0.7, -3.2);
+          scene.add(halo2);
+
+          const db = makeDumbbell(1.15);
+          db.position.set(-2.9, 2.5, 1.4);
+          scene.add(db);
+          const kb = makeKettlebell(1.0);
+          kb.position.set(2.8, -0.7, 1.6);
+          scene.add(kb);
+          const pl = makePlate(1.0, 0.26, 0.24, M.orange, { notches: 8 });
+          pl.position.set(3.0, 2.6, -1);
+          scene.add(pl);
+          const db2 = makeDumbbell(0.7);
+          db2.position.set(-2.7, -0.9, 0.8);
+          scene.add(db2);
+
+          const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), M.ground);
+          floor.rotation.x = -PI / 2;
+          floor.position.y = -2.9;
+          scene.add(floor);
+          const grid = new THREE.GridHelper(18, 24, 0xff6b00, 0x301505);
+          grid.position.y = -2.88;
+          grid.material.transparent = true;
+          grid.material.opacity = 0.4;
+          scene.add(grid);
+
+          scene.add(makeEmbers(90, 11, 8, 7, -0.5, 0.5, 1.4, 38, 5));
+
+          return (ctx) => {
+            const t = ctx.t, lx = ctx.lx, ly = ctx.ly;
+            camera.position.z = 10 * Math.max(1, 1.02 / ctx.aspect);
+            camera.position.x += (lx * 1.6 - camera.position.x) * 0.06;
+            camera.position.y += (0.4 - ly * 0.9 - camera.position.y) * 0.06;
+            camera.lookAt(0, 0.2, 0);
+
+            applyPose(bar, barPose(t + ctx.hour * 0.4, lx, ly, pose));
+            ghosts.forEach((g, i) => applyPose(g, barPose(t - (i + 1) * 0.45 + ctx.hour * 0.4, lx, ly, pose)));
+
+            db.rotation.set(0.4, t * 0.6, 0.3);
+            db.position.y = 2.5 + Math.sin(t * 1.1) * 0.18;
+            db2.rotation.set(0.2, -t * 0.5, 0.5);
+            db2.position.y = -0.9 + Math.sin(t * 0.9 + 2) * 0.14;
+
+            kb.rotation.y = t * 0.5;
+            kb.rotation.z = Math.sin(t * 0.7) * 0.12;
+            kb.position.y = -0.7 + Math.sin(t * 1.0 + 1) * 0.16;
+
+            pl.rotation.x = 0.5 + Math.sin(t * 0.4) * 0.3;
+            pl.rotation.y = t * 0.9;
+            pl.position.y = 2.6 + Math.sin(t * 0.8 + 3) * 0.15;
+
+            halo.rotation.x = PI / 2 - 0.25 + Math.sin(t * 0.3) * 0.12;
+            halo.rotation.z = t * 0.2 + ctx.hour * 0.15;
+            halo2.rotation.x = PI / 2 + 0.2 + Math.cos(t * 0.25) * 0.12;
+            halo2.rotation.z = -t * 0.15 - ctx.hour * 0.1;
+            grid.rotation.y = t * 0.05;
+          };
+        }, { fov: 45 });
+
+        // ABOUT 1 — curling barbell, spin follows the clock
+        createStage($('[data-stage="barbell"]'), (scene, camera) => {
+          camera.position.set(0, 0.5, 5.4);
+          const bar = makeBarbell({ length: 4.4, plates: [[0.72, 0.2, M.orange], [0.56, 0.17, M.dark]], notches: 6 });
+          scene.add(bar);
+          scene.add(makeEmbers(26, 7, 4, 4, 0, 0.4, 1, 30, 21));
+          return (ctx) => {
+            const t = ctx.t;
+            bar.rotation.y = t * 0.5 + ctx.lx * 0.4 + ctx.hour * 0.2;
+            bar.rotation.x = 0.25 + Math.sin(t * 0.8) * 0.1;
+            bar.rotation.z = Math.sin(t * 1.2) * 0.14;
+            bar.position.y = Math.sin(t * 1.2) * 0.1;
+            bar.userData.spin.rotation.x = t * 0.8 + ctx.hour * 0.6;
+            camera.position.x = ctx.lx * 0.4;
+            camera.position.y = 0.5 - ctx.ly * 0.3;
+            camera.lookAt(0, 0, 0);
+          };
+        }, { fov: 40 });
+
+        // ABOUT 2 — stacked plates that grow through the day like a progress chart
+        createStage($('[data-stage="progress"]'), (scene, camera) => {
+          camera.position.set(0, 1.2, 6.6);
+          const cols = [];
+          for (let i = 0; i < 5; i++) {
+            const col = new THREE.Group();
+            col.position.set((i - 2) * 0.98, -1.25, 0);
+            for (let j = 0; j <= i; j++) {
+              const p = makePlate(0.42, 0.12, 0.2, j === i ? M.orange : M.dark);
+              p.position.y = j * 0.25 + 0.1;
+              col.add(p);
+            }
+            scene.add(col);
+            cols.push(col);
+          }
+          const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 48), M.ground);
+          floor.rotation.x = -PI / 2;
+          floor.position.y = -1.26;
+          scene.add(floor);
+          return (ctx) => {
+            const t = ctx.t;
+            const prog = clamp((ctx.hour - 6) / 13, 0, 1) * 5;
+            cols.forEach((col, i) => {
+              const s = clamp(prog - i, 0, 1);
+              const e = 1 - Math.pow(1 - s, 3);
+              col.scale.set(1, Math.max(0.001, e), 1);
+            });
+            camera.position.x = Math.sin(t * 0.3) * 0.9 + ctx.lx * 0.4;
+            camera.position.y = 1.2 - ctx.ly * 0.3;
+            camera.lookAt(0, -0.25, 0);
+          };
+        }, { fov: 38 });
+
+        // ABOUT 3 — community orbit
+        createStage($('[data-stage="community"]'), (scene, camera) => {
+          camera.position.set(0, 0, 5.6);
+          const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 3), M.orangeGlow);
+          scene.add(core);
+          const orbits = [];
+          for (let i = 0; i < 3; i++) {
+            const orbit = new THREE.Group();
+            orbit.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.012, 8, 80), M.glowLine));
+            for (let k = 0; k < 2; k++) {
+              const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 20), M.chrome);
+              const a = k * PI;
+              s.position.set(Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0);
+              orbit.add(s);
+            }
+            orbit.rotation.set(i * 1.05, i * 0.7, 0);
+            scene.add(orbit);
+            orbits.push(orbit);
+          }
+          scene.add(makeEmbers(24, 6, 4, 4, 0, 0.4, 1, 30, 33));
+          return (ctx) => {
+            const t = ctx.t;
+            core.rotation.y = t * 0.4 + ctx.hour * 0.2;
+            core.rotation.x = t * 0.25;
+            orbits.forEach((orbit, i) => {
+              orbit.rotation.z = t * (0.6 + i * 0.15) * (i % 2 ? -1 : 1) + ctx.hour * 0.25 * (i % 2 ? -1 : 1);
+              orbit.rotation.x = i * 1.05 + Math.sin(t * 0.4 + i) * 0.2;
+            });
+            camera.position.x = ctx.lx * 0.5;
+            camera.position.y = -ctx.ly * 0.4;
+            camera.lookAt(0, 0, 0);
+          };
+        }, { fov: 40 });
+
+        // TRAINING — interactive carousel, follows the highlighted program
+        const programEls = $$('.program');
+        const trainState = { active: 0, target: 0, angle: 0, timer: 0, hover: false };
+        function setActiveProgram(i, manual) {
+          if (i === trainState.active) return;
+          const d = ((i - trainState.active + 6) % 4) - 2;
+          trainState.target -= d * (PI / 2);
+          trainState.active = i;
+          programEls.forEach((el, k) => el.classList.toggle('is-active', k === i));
+          if (manual) trainState.timer = 0;
+        }
+        programEls.forEach((el, i) => {
+          el.addEventListener('mouseenter', () => { trainState.hover = true; setActiveProgram(i, true); });
+          el.addEventListener('mouseleave', () => { trainState.hover = false; trainState.timer = 0; });
+          el.addEventListener('focus', () => setActiveProgram(i, true));
+          el.addEventListener('click', () => setActiveProgram(i, true));
+        });
+
+        createStage($('[data-stage="carousel"]'), (scene, camera) => {
+          camera.position.set(0, 1.3, 8.4);
+          const carousel = new THREE.Group();
+          scene.add(carousel);
+          const R = 2.3;
+
+          const strength = makeBarbell({ length: 4.6, plates: [[0.85, 0.22, M.orange], [0.68, 0.18, M.dark]], notches: 6 });
+          strength.rotation.z = -0.2;
+
+          const pair = new THREE.Group();
+          const d1 = makeDumbbell(0.95); d1.position.set(-0.15, 0.35, 0); d1.rotation.z = 0.5;
+          const d2 = makeDumbbell(0.95); d2.position.set(0.15, -0.35, 0); d2.rotation.z = -0.5;
+          pair.add(d1, d2);
+
+          const fit = new THREE.Group();
+          const kb = makeKettlebell(1.25); kb.position.y = -0.2;
+          const rope = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.03, 8, 80), M.orange);
+          rope.rotation.x = PI / 2; rope.position.y = -0.85;
+          fit.add(kb, rope);
+
+          const start = new THREE.Group();
+          const light = makePlate(0.95, 0.24, 0.2, M.orange, { notches: 8 });
+          light.rotation.x = PI / 2; light.position.set(-0.5, 0, 0);
+          const mini = makeDumbbell(0.55); mini.position.set(0.75, -0.55, 0.3); mini.rotation.z = 0.4;
+          start.add(light, mini);
+
+          const items = [strength, pair, fit, start].map((obj, i) => {
+            const holder = new THREE.Group();
+            holder.position.set(Math.sin((i * PI) / 2) * R, 0, Math.cos((i * PI) / 2) * R);
+            holder.add(obj);
+            carousel.add(holder);
+            return { holder, obj, k: i === 0 ? 1 : 0 };
+          });
+
+          const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), M.ground);
+          floor.rotation.x = -PI / 2;
+          floor.position.y = -1.9;
+          scene.add(floor);
+          const grid = new THREE.GridHelper(18, 24, 0xff6b00, 0x301505);
+          grid.position.y = -1.88;
+          grid.material.transparent = true;
+          grid.material.opacity = 0.35;
+          scene.add(grid);
+
+          const spot = new THREE.Mesh(
+            new THREE.RingGeometry(1.15, 1.3, 64),
+            new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+          );
+          spot.rotation.x = -PI / 2;
+          spot.position.set(0, -1.86, R);
+          carousel.add(spot);
+
+          scene.add(makeEmbers(60, 11, 7, 8, 0, 0.4, 1.2, 36, 44));
+
+          return (ctx) => {
+            const t = ctx.t, dt = ctx.dt;
+            trainState.timer += dt;
+            if (trainState.timer > 3.6 && !trainState.hover) {
+              setActiveProgram((trainState.active + 1) % 4, false);
+              trainState.timer = 0;
+            }
+            trainState.angle += (trainState.target - trainState.angle) * Math.min(1, dt * 4.5);
+            carousel.rotation.y = trainState.angle;
+
+            items.forEach((it, i) => {
+              const on = i === trainState.active ? 1 : 0;
+              it.k += (on - it.k) * Math.min(1, dt * 5);
+              it.holder.scale.setScalar(0.72 + it.k * 0.42);
+              it.holder.position.y = Math.sin(t * 1.3 + i) * 0.08 + it.k * 0.35;
+              it.obj.rotation.y = t * 0.5 + i * 1.3 + ctx.hour * 0.25;
+            });
+
+            spot.material.opacity = 0.45 + 0.35 * Math.sin(t * 3);
+            spot.scale.setScalar(1 + Math.sin(t * 3) * 0.05);
+
+            camera.position.x = ctx.lx * 0.9;
+            camera.position.y = 1.3 - ctx.ly * 0.5;
+            camera.lookAt(0, 0.1, 0);
+          };
+        }, { fov: 45 });
+
+        // REVIEWS — five extruded gold stars + a ring of 20 review markers pulsing with the clock
+        createStage($('[data-stage="stars"]'), (scene, camera) => {
+          camera.position.set(0, 0.15, 5.2);
+          const group = new THREE.Group();
+          scene.add(group);
+          const stars = [];
+          for (let i = 0; i < 5; i++) {
+            const s = new THREE.Mesh(starGeo, M.gold);
+            s.scale.setScalar(i === 2 ? 1.3 : 1.02);
+            s.userData.baseY = Math.cos((i - 2) * 0.38) * 0.55 - 0.4;
+            s.position.set((i - 2) * 1.05, s.userData.baseY, 0);
+            group.add(s);
+            stars.push(s);
+          }
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, 0.02, 10, 120), M.glowLine);
+          ring.rotation.x = 1.25;
+          scene.add(ring);
+
+          const orbit = new THREE.Group();
+          orbit.rotation.x = 1.2;
+          scene.add(orbit);
+          const dots = [];
+          for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * PI * 2;
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), M.chrome);
+            m.position.set(Math.cos(a) * 3.5, Math.sin(a) * 3.5, 0);
+            orbit.add(m);
+            dots.push(m);
+          }
+
+          scene.add(makeEmbers(50, 9, 4, 4, 0, 0.4, 1.1, 30, 55));
+          return (ctx) => {
+            const t = ctx.t;
+            const wave = ((ctx.hour / 24) * 20) % 20;
+            dots.forEach((d, i) => {
+              const k = Math.max(0, 1 - Math.abs(i - wave) / 2.5);
+              d.scale.setScalar(1 + k * 1.9);
+              d.material = k > 0.35 ? M.orangeGlow : M.chrome;
+            });
+            orbit.rotation.z = t * 0.15;
+            stars.forEach((s, i) => {
+              s.rotation.y = Math.sin(t * 1.2 + i * 0.7) * 0.7 + ctx.lx * 0.5;
+              s.position.y = s.userData.baseY + Math.sin(t * 1.6 + i * 0.8) * 0.1;
+            });
+            group.rotation.y = ctx.lx * 0.25;
+            group.rotation.x = -ctx.ly * 0.12;
+            ring.rotation.z = t * 0.25 + ctx.hour * 0.2;
+            ring.rotation.y = Math.sin(t * 0.3) * 0.2;
+          };
+        }, { fov: 38 });
+
+        // CONTACT — 3D phone whose signal rings are driven by the time dimension
+        createStage($('[data-stage="call"]'), (scene, camera) => {
+          camera.position.set(0, 0, 8.2);
+          const g = new THREE.Group();
+          scene.add(g);
+          const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.9, 0.28), M.dark);
+          g.add(body);
+          const screenMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, toneMapped: false });
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 3.5), screenMat);
+          screen.position.z = 0.15;
+          g.add(screen);
+
+          const glyph = new THREE.Group();
+          const gs = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.1, 12), M.chrome);
+          gs.rotation.z = PI / 2;
+          glyph.add(gs);
+          [-1, 1].forEach((s) => {
+            const gp = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 20), M.dark);
+            gp.rotation.z = PI / 2;
+            gp.position.x = s * 0.5;
+            glyph.add(gp);
+          });
+          glyph.position.set(0, 0.75, 0.2);
+          g.add(glyph);
+
+          for (let i = 0; i < 3; i++) {
+            const row = new THREE.Mesh(unitBox, M.dark);
+            row.scale.set(1.2 - i * 0.25, 0.16, 0.02);
+            row.position.set(-0.1 - i * 0.12, -0.1 - i * 0.36, 0.2);
+            g.add(row);
+          }
+          const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 32), M.chrome);
+          btn.rotation.x = PI / 2;
+          btn.position.set(0, -1.3, 0.2);
+          g.add(btn);
+
+          const rings3 = [0, 1, 2].map(() => {
+            const m = new THREE.Mesh(
+              new THREE.TorusGeometry(1.0, 0.025, 8, 60),
+              new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.6, depthWrite: false })
+            );
+            m.position.set(0, 1.4, 0);
+            g.add(m);
+            return m;
+          });
+
+          scene.add(makeEmbers(30, 8, 5, 4, 0, 0.4, 1, 30, 77));
+          return (ctx) => {
+            const t = ctx.t;
+            g.rotation.y = Math.sin(t * 0.5) * 0.45 + ctx.lx * 0.5;
+            g.rotation.x = -ctx.ly * 0.25 + Math.sin(t * 0.7) * 0.05;
+            g.position.y = Math.sin(t * 1.1) * 0.12;
+            screenMat.color.copy(PAL.screenNight).lerp(PAL.screenDay, ctx.tod.day);
+            rings3.forEach((m, i) => {
+              const k = (ctx.hour * 1.5 + i / 3) % 1;
+              m.scale.setScalar(0.4 + k * 2.4);
+              m.material.opacity = (1 - k) * 0.7;
+              m.position.y = 1.2 + k * 0.8;
+            });
+            btn.scale.setScalar(1 + Math.max(0, Math.sin(t * 3)) * 0.12);
+          };
+        }, { fov: 40 });
+
+        // VISIT — 4D clock: hands follow the time dimension, a sun marker orbits the 24h ring
+        createStage($('[data-stage="clock"]'), (scene, camera) => {
+          camera.position.set(0, 0, 6.4);
+          const g = new THREE.Group();
+          scene.add(g);
+          const face = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.12, 64), M.dark);
+          face.rotation.x = PI / 2;
+          g.add(face);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.07, 12, 90), M.orange);
+          rim.position.z = 0.08;
+          g.add(rim);
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * PI * 2;
+            const tick = new THREE.Mesh(unitBox, i % 3 === 0 ? M.orange : M.chrome);
+            tick.scale.set(i % 3 === 0 ? 0.09 : 0.05, i % 3 === 0 ? 0.34 : 0.2, 0.06);
+            tick.position.set(Math.sin(a) * 1.75, Math.cos(a) * 1.75, 0.1);
+            tick.rotation.z = -a;
+            g.add(tick);
+          }
+          const hand = (len, w, mat, z) => {
+            const pivot = new THREE.Group();
+            const m = new THREE.Mesh(unitBox, mat);
+            m.scale.set(w, len, 0.05);
+            m.position.y = len / 2 - 0.15;
+            pivot.add(m);
+            pivot.position.z = z;
+            g.add(pivot);
+            return pivot;
+          };
+          const hourH = hand(1.1, 0.13, M.chrome, 0.14);
+          const minH = hand(1.6, 0.09, M.chrome, 0.18);
+          const secH = hand(1.75, 0.035, M.orangeGlow, 0.22);
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), M.orange);
+          cap.position.z = 0.26;
+          g.add(cap);
+
+          const ring24 = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.02, 8, 120), M.glowLine);
+          g.add(ring24);
+          const markerMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false });
+          const marker = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), markerMat);
+          g.add(marker);
+
+          return (ctx) => {
+            const h = ctx.hour, t = ctx.t;
+            hourH.rotation.z = -((h % 12) / 12) * PI * 2;
+            minH.rotation.z = -(h % 1) * PI * 2;
+            secH.rotation.z = -(t * 1.2) % (PI * 2);
+            const a = (h / 24) * PI * 2;
+            marker.position.set(-Math.sin(a) * 2.62, -Math.cos(a) * 2.62, 0);
+            markerMat.color.copy(PAL.moonCol).lerp(PAL.sunCol, ctx.tod.day);
+            ring24.rotation.z = t * 0.05;
+            g.rotation.y = ctx.lx * 0.45 + Math.sin(t * 0.4) * 0.12;
+            g.rotation.x = -ctx.ly * 0.3;
+          };
+        }, { fov: 40 });
+
+        // VISIT — tilted 3D city map with route + bouncing pin, windows light up at night
+        createStage($('[data-stage="map"]'), (scene, camera) => {
+          camera.position.set(0, 9, 12.5);
+          const world = new THREE.Group();
+          scene.add(world);
+
+          const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), M.ground);
+          ground.rotation.x = -PI / 2;
+          world.add(ground);
+          const grid = new THREE.GridHelper(90, 90, 0xff6b00, 0x2b1405);
+          grid.position.y = 0.02;
+          grid.material.transparent = true;
+          grid.material.opacity = 0.55;
+          world.add(grid);
+
+          const roadZ = 2.4;
+          const road = new THREE.Mesh(new THREE.BoxGeometry(90, 0.04, 2.2), M.road);
+          road.position.set(0, 0.03, roadZ);
+          world.add(road);
+          for (let i = -18; i <= 18; i++) {
+            const dash = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.12), M.glowLine);
+            dash.position.set(i * 2.1, 0.07, roadZ);
+            world.add(dash);
+          }
+
+          const pinX = 2.4, pinZ = -1.4;
+          const r = mulberry32(21);
+          const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+          boxGeo.translate(0, 0.5, 0);
+          const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+          const win = [];
+          for (let i = 0; i < 44; i++) {
+            const x = (r() - 0.5) * 46;
+            const z = (r() - 0.5) * 36 - 2;
+            if (Math.abs(z - roadZ) < 2.7) continue;
+            if (Math.hypot(x - pinX, z - pinZ) < 3.6) continue;
+            const w = 1 + r() * 1.8, d = 1 + r() * 1.8, h = 0.5 + r() * r() * 3.8;
+            const b = new THREE.Mesh(boxGeo, M.building);
+            b.position.set(x, 0, z);
+            b.scale.set(w, h, d);
+            b.add(new THREE.LineSegments(edgeGeo, M.edgeLine));
+            world.add(b);
+            const nWin = 2 + Math.floor(r() * 4);
+            for (let k = 0; k < nWin; k++) {
+              win.push(x + (r() - 0.5) * w * 0.8, 0.25 + r() * Math.max(0.1, h - 0.35), z + d / 2 + 0.03);
+            }
+          }
+
+          const winGeo = new THREE.BufferGeometry();
+          winGeo.setAttribute('position', new THREE.Float32BufferAttribute(win, 3));
+          const winMat = new THREE.PointsMaterial({ color: 0xffb060, size: 3.4, sizeAttenuation: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+          world.add(new THREE.Points(winGeo, winMat));
+
+          const route = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-13, 0.14, 9),
+            new THREE.Vector3(-8.5, 0.14, 6.2),
+            new THREE.Vector3(-6.5, 0.14, roadZ),
+            new THREE.Vector3(-1, 0.14, roadZ),
+            new THREE.Vector3(1.2, 0.14, 0.4),
+            new THREE.Vector3(pinX, 0.14, pinZ)
+          ]);
+          world.add(new THREE.Mesh(new THREE.TubeGeometry(route, 90, 0.09, 8, false), M.route));
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), M.glowCore);
+          world.add(dot);
+
+          const pin = makePin();
+          pin.position.set(pinX, 0.1, pinZ);
+          world.add(pin);
+
+          const pulses = [0, 1, 2].map(() => {
+            const m = new THREE.Mesh(
+              new THREE.RingGeometry(0.85, 1.0, 48),
+              new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false })
+            );
+            m.rotation.x = -PI / 2;
+            m.position.set(pinX, 0.1, pinZ);
+            world.add(m);
+            return m;
+          });
+
+          return (ctx) => {
+            const t = ctx.t;
+            world.rotation.y = Math.sin(t * 0.2) * 0.08 - ctx.lx * 0.12;
+            camera.position.x = ctx.lx * 2.6;
+            camera.position.y = 9 - ctx.ly * 1.4;
+            camera.lookAt(0, 0.6, -0.6);
+
+            const u = (t * 0.16) % 1;
+            route.getPointAt(u, dot.position);
+            dot.position.y = 0.3 + Math.sin(t * 6) * 0.06;
+
+            pin.position.y = 1.35 + Math.abs(Math.sin(t * 2.2)) * 0.5;
+            pin.rotation.y = t * 0.8;
+
+            pulses.forEach((m, i) => {
+              const k = (t * 0.5 + i / 3) % 1;
+              m.scale.setScalar(0.4 + k * 2.6);
+              m.material.opacity = (1 - k) * 0.7;
+            });
+
+            winMat.opacity = ctx.tod.night * 0.95;
+          };
+        }, { fov: 42 });
+
+        // 4D DAY — a barbell that loads plate by plate as the day goes on, sun / moon arc behind
+        createStage($('[data-stage="day"]'), (scene, camera) => {
+          camera.position.set(0, 1.4, 11.5);
+          const L = 8.6, SL = 2.2, SR = 0.06, step = 0.212;
+          const bar = makeBarbell({ length: L, sleeveLen: SL, shaftR: SR, plates: [], noCollar: true });
+          bar.position.set(0, -0.7, 0);
+          scene.add(bar);
+          const x0 = L / 2 - SL;
+          const radii = [1.0, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.44];
+          const plates = [];
+          radii.forEach((r, i) => {
+            [-1, 1].forEach((side) => {
+              const p = makePlate(r, SR * 1.75, 0.2, i % 2 ? M.dark : M.orange, { notches: 6, notchMat: i % 2 ? M.orange : M.dark });
+              p.rotation.order = 'ZYX';
+              p.rotation.z = PI / 2;
+              p.rotation.y = i * 0.5 + side;
+              p.position.x = side * (x0 + 0.1 + i * step + 0.1);
+              p.visible = false;
+              bar.userData.spin.add(p);
+              plates.push({ mesh: p, i, k: 0 });
+            });
+          });
+          const collars = [-1, 1].map((side) => {
+            const c = new THREE.Mesh(new THREE.CylinderGeometry(SR * 2.6, SR * 2.6, 0.12, 24), M.dark);
+            c.rotation.z = PI / 2;
+            bar.userData.spin.add(c);
+            return { mesh: c, side };
+          });
+
+          const platform = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.8, 0.4, 48), M.ground);
+          platform.position.y = -2.1;
+          scene.add(platform);
+          const platRing = new THREE.Mesh(new THREE.TorusGeometry(4.3, 0.03, 8, 90), M.glowLine);
+          platRing.rotation.x = PI / 2;
+          platRing.position.y = -1.89;
+          scene.add(platRing);
+
+          const R = 4.7;
+          const arc = new THREE.Mesh(new THREE.TorusGeometry(R, 0.03, 8, 90, PI), M.glowLine);
+          arc.position.set(0, -0.7, -2.6);
+          scene.add(arc);
+          for (let i = 0; i <= 12; i++) {
+            const a = (i / 12) * PI;
+            const tick = new THREE.Mesh(unitBox, M.chrome);
+            tick.scale.set(0.04, i % 3 === 0 ? 0.32 : 0.16, 0.04);
+            tick.position.set(-Math.cos(a) * R, -0.7 + Math.sin(a) * R, -2.6);
+            tick.rotation.z = a - PI / 2;
+            scene.add(tick);
+          }
+          const orbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false });
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), orbMat);
+          const orbGlowMat = new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false });
+          orb.add(new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 24), orbGlowMat));
+          scene.add(orb);
+
+          scene.add(makeEmbers(70, 13, 8, 7, -1, 0.4, 1.2, 36, 88));
+
+          return (ctx) => {
+            const t = ctx.t, dt = ctx.dt, h = ctx.hour;
+            const load = clamp((h - 6) / 14, 0, 1) * 8;
+            let n = 0;
+            plates.forEach((p) => {
+              const target = clamp(load - p.i, 0, 1);
+              p.k += (target - p.k) * Math.min(1, dt * 6);
+              const e = 1 - Math.pow(1 - p.k, 3);
+              p.mesh.visible = p.k > 0.02;
+              p.mesh.scale.setScalar(Math.max(0.001, e));
+              n += p.k / 2;
+            });
+            collars.forEach((c) => { c.mesh.position.x = c.side * (x0 + 0.1 + n * step + 0.08); });
+
+            bar.rotation.y = Math.sin(t * 0.3) * 0.22 + ctx.lx * 0.25;
+            bar.rotation.x = 0.12 - ctx.ly * 0.08;
+            bar.userData.spin.rotation.x = t * 0.25;
+
+            const isDay = h >= 5.5 && h <= 19;
+            const u = isDay ? (h - 5.5) / 13.5 : ((h - 19 + 24) % 24) / 10.5;
+            const a = u * PI;
+            orb.position.set(-Math.cos(a) * R, -0.7 + Math.sin(a) * R, -2.6);
+            orbMat.color.copy(PAL.moonCol).lerp(PAL.sunCol, ctx.tod.day);
+            orbGlowMat.color.copy(PAL.moonGlow).lerp(PAL.sunGlow, ctx.tod.day);
+            orb.scale.setScalar(1 + Math.sin(t * 2) * 0.06);
+
+            platRing.scale.setScalar(1 + Math.sin(t * 1.5) * 0.01);
+            camera.position.x = ctx.lx * 1.2;
+            camera.position.y = 1.4 - ctx.ly * 0.6;
+            camera.lookAt(0, 0.2, 0);
+          };
+        }, { fov: 42 });
+
+        // CTA — fly through a tunnel of weight plates; the clock turns the plates
+        createStage($('[data-stage="tunnel"]'), (scene, camera) => {
+          camera.position.set(0, 0, 12);
+          const plates = [];
+          for (let i = 0; i < 9; i++) {
+            const mat = i % 2 ? M.dark : M.orange;
+            const p = makePlate(3.1, 1.55, 0.34, mat, { notches: 8, notchMat: i % 2 ? M.orange : M.dark });
+            p.rotation.x = PI / 2;
+            p.position.z = 6 - i * 2.2;
+            scene.add(p);
+            plates.push(p);
+          }
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.8, 24, 24), M.glowCore);
+          glow.position.z = -17;
+          scene.add(glow);
+          scene.add(makeEmbers(70, 9, 6, 24, -4, 0.4, 1.2, 36, 66));
+          return (ctx) => {
+            const t = ctx.t;
+            const z = 11.5 - ctx.progress * 13;
+            camera.position.set(ctx.lx * 0.5, -ctx.ly * 0.4, z);
+            camera.lookAt(ctx.lx * 0.2, -ctx.ly * 0.2, z - 10);
+            plates.forEach((p, i) => { p.rotation.y = ctx.hour * 0.5 * (i % 2 ? -1 : 1) + i + Math.sin(t * 0.5) * 0.12; });
+            glow.scale.setScalar(1 + Math.sin(t * 2) * 0.1);
+          };
+        }, { fov: 50 });
+
+        // FOOTER PORTAL — nested plates, a barbell that keeps flying through the hole with time
+        createStage($('[data-stage="portal"]'), (scene, camera) => {
+          camera.position.set(0, 0, 10);
+          const outer = new THREE.Group();
+          scene.add(outer);
+          const inner = new THREE.Group();
+          inner.rotation.x = PI / 2 - 0.32;
+          outer.add(inner);
+          const p1 = makePlate(3.3, 1.7, 0.42, M.orange, { notches: 8, notchMat: M.dark });
+          inner.add(p1);
+          const p2 = makePlate(2.5, 1.3, 0.3, M.dark, { notches: 8, notchMat: M.orange });
+          p2.position.y = 0.55;
+          inner.add(p2);
+          const p3 = makePlate(1.9, 0.9, 0.24, M.orange, { notches: 6, notchMat: M.dark });
+          p3.position.y = -0.5;
+          inner.add(p3);
+
+          const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), M.glowCore);
+          scene.add(core);
+
+          const flyer = makeBarbell({ length: 4.4, plates: [[0.7, 0.18, M.orange], [0.55, 0.15, M.dark]], notches: 6 });
+          flyer.rotation.y = PI / 2;
+          scene.add(flyer);
+
+          scene.add(makeEmbers(60, 14, 6, 6, 0, 0.4, 1.2, 36, 91));
+
+          return (ctx) => {
+            const t = ctx.t, h = ctx.hour;
+            p1.rotation.y = h * 0.35 + t * 0.1;
+            p2.rotation.y = -h * 0.5 - t * 0.15;
+            p3.rotation.y = h * 0.8 + t * 0.2;
+            outer.rotation.y = ctx.lx * 0.4 + Math.sin(t * 0.3) * 0.15;
+            outer.rotation.z = ctx.ly * 0.12;
+            core.scale.setScalar(1 + Math.sin(t * 2.4) * 0.12);
+            flyer.position.z = 6.5 - ((h * 1.6) % 1) * 17;
+            flyer.rotation.z = t * 0.6;
+          };
+        }, { fov: 42 });
+
+        /* ================= RENDER LOOP ================= */
+        const scroll = { target: 0, current: 0 };
+        let time = 0;
+        let lastMatDay = -1;
+
+        function resize() {
+          view.w = window.innerWidth;
+          view.h = window.innerHeight;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(view.w, view.h, false);
+          bg.camera.aspect = view.w / view.h;
+          bg.camera.updateProjectionMatrix();
+          const pr = renderer.getPixelRatio();
+          emberMats.forEach((m) => { m.uniforms.uPixelRatio.value = pr; });
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function frame(now) {
+          requestAnimationFrame(frame);
+          if (document.hidden) { last = now; return; }
+          const dt = Math.min((now - last) / 1000, 0.05);
+          last = now;
+          time += dt;
+          tickTime(dt);
+
+          // scroll driven camera descent
+          const maxScroll = document.documentElement.scrollHeight - view.h;
+          scroll.target = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+          scroll.current += (scroll.target - scroll.current) * (reduceMotion ? 1 : 0.07);
+          const camY = -scroll.current * WORLD_H;
+
+          const mx = reduceMotion ? 0 : pointer.x;
+          const my = reduceMotion ? 0 : pointer.y;
+          bg.camera.position.set(mx * 3, camY - my * 1.5, 30);
+          bg.camera.lookAt(mx * 2, camY - 5, 0);
+          const fov = 60 + Math.min(Math.abs(scroll.target - scroll.current) * 130, 14);
+          if (Math.abs(fov - bg.camera.fov) > 0.05) {
+            bg.camera.fov = fov;
+            bg.camera.updateProjectionMatrix();
+          }
+
+          /* ---- time of day: sky, sun, moon, stars, lights ---- */
+          const d = tod.day, g = tod.golden;
+          const a = ((tod.hour - 6) / 12) * PI;
+          const sa = Math.sin(a);
+          sunDir.set(-Math.cos(a) * 0.9, sa * 0.3, -1).normalize();
+          moonDir.set(Math.cos(a) * 0.9, -sa * 0.3, -1).normalize();
+          skyMat.uniforms.uTop.value.copy(PAL.nightTop).lerp(PAL.dayTop, d);
+          skyMat.uniforms.uHor.value.copy(PAL.nightHor).lerp(PAL.dayHor, d).lerp(PAL.goldHor, g * 0.55);
+          skyMat.uniforms.uSunDir.value.copy(sa >= 0 ? sunDir : moonDir);
+          skyMat.uniforms.uSunCol.value.copy(PAL.moonCol).lerp(PAL.sunCol, d);
+          skyMat.uniforms.uSun.value = lerp(0.4, 1.0, d);
+          bg.scene.fog.color.copy(skyMat.uniforms.uHor.value).multiplyScalar(0.45);
+
+          sun.position.copy(sunDir).multiplyScalar(240);
+          sun.visible = sa > -0.06;
+          sunGlowMat.opacity = 0.22 * clamp(sa * 4 + 0.25, 0, 1);
+          moon.position.copy(moonDir).multiplyScalar(240);
+          moon.visible = sa < 0.06;
+          moonGlowMat.opacity = 0.14 * clamp(-sa * 4 + 0.25, 0, 1);
+          starsMat.opacity = tod.night * 0.9;
+
+          applyRig(bgRig, d, g);
+          bgEmbers.material.uniforms.uTime.value = time;
+          const gain = lerp(1.0, 0.55, d);
+          for (let i = 0; i < emberMats.length; i++) {
+            emberMats[i].uniforms.uTime.value = time;
+            emberMats[i].uniforms.uGain.value = gain;
+          }
+
+          if (Math.abs(d - lastMatDay) > 0.01) {
+            lastMatDay = d;
+            const e = lerp(0.8, 1.25, d);
+            for (const k in M) {
+              if (M[k].envMapIntensity !== undefined) M[k].envMapIntensity = e;
+            }
+            M.orangeGlow.emissiveIntensity = lerp(0.95, 0.4, d);
+            M.gold.emissiveIntensity = lerp(0.8, 0.3, d);
+            M.glowLine.opacity = lerp(0.9, 0.5, d);
+          }
+
+          floaters.forEach((f) => {
+            if (Math.abs(f.baseY - camY) > 46) return;
+            f.obj.rotation.x += f.rx * dt;
+            f.obj.rotation.y += f.ry * dt;
+            f.obj.position.y = f.baseY + Math.sin(time * 0.6 + f.phase) * f.amp;
+          });
+          rings.forEach((ring, i) => {
+            if (Math.abs(ring.position.y - camY) > 50) return;
+            ring.rotation.z = time * 0.08 * (i % 2 ? -1 : 1);
+          });
+
+          renderer.setViewport(0, 0, view.w, view.h);
+          renderer.setScissor(0, 0, view.w, view.h);
+          renderer.clear(true, true, true);
+          renderer.render(bg.scene, bg.camera);
+
+          // every visible section window gets its own 4D scene on top of the world
+          for (let i = 0; i < stages.length; i++) {
+            const s = stages[i];
+            const r = s.el.getBoundingClientRect();
+            if (r.bottom <= 0 || r.top >= view.h || r.width < 4 || r.height < 4) continue;
+            const w = r.width, h = r.height;
+            if (Math.abs(w - s.w) > 0.5 || Math.abs(h - s.h) > 0.5) {
+              s.w = w;
+              s.h = h;
+              s.camera.aspect = w / h;
+              s.camera.updateProjectionMatrix();
+            }
+            const left = r.left, bottom = view.h - r.bottom;
+            renderer.setViewport(left, bottom, w, h);
+            renderer.setScissor(left, bottom, w, h);
+            renderer.clear(false, true, false);
+
+            applyRig(s.rig, d, g);
+            s.update({
+              t: time,
+              dt,
+              hour: tod.hour,
+              tod,
+              aspect: w / h,
+              lx: clamp(((pointer.px - r.left) / w) * 2 - 1, -1.6, 1.6),
+              ly: clamp(((pointer.py - r.top) / h) * 2 - 1, -1.6, 1.6),
+              progress: clamp((view.h - r.top) / (view.h + h), 0, 1)
+            });
+            renderer.render(s.scene, s.camera);
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      try {
+        init3D();
+      } catch (err) {
+        document.body.classList.add('no-webgl');
+        requestAnimationFrame(uiLoop);
+      }
+    })();
+  </script>
+</body>
+</html>
